@@ -1,0 +1,12 @@
+{
+  "name": "gitscan-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "axios": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "recharts": "latest"
+  }
+}
