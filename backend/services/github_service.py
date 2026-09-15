@@ -1,0 +1,60 @@
+import requests
+
+
+GITHUB_API_URL = "https://api.github.com"
+
+
+def github_get(endpoint: str):
+    url = f"{GITHUB_API_URL}{endpoint}"
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+
+        return response.json()
+
+    except requests.exceptions.Timeout:
+        raise Exception("GitHub API request timed out")
+
+    except requests.exceptions.ConnectionError:
+        raise Exception("Could not connect to GitHub")
+
+    except requests.exceptions.HTTPError:
+
+        if response.status_code == 404:
+            raise Exception("Repository not found")
+
+        if response.status_code == 403:
+            raise Exception("GitHub API rate limit exceeded")
+
+        raise Exception(
+            f"GitHub API returned status {response.status_code}"
+        )
+
+
+def get_repository(owner: str, repository: str):
+    endpoint = f"/repos/{owner}/{repository}"
+
+    return github_get(endpoint)
+
+
+def get_repository_metadata(owner: str, repository: str):
+    data = get_repository(owner, repository)
+
+    return {
+        "name": data.get("name"),
+        "owner": data.get("owner", {}).get("login"),
+        "description": data.get("description"),
+        "stars": data.get("stargazers_count"),
+        "forks": data.get("forks_count"),
+        "open_issues": data.get("open_issues_count"),
+        "language": data.get("language"),
+        "license": (
+            data.get("license", {}).get("spdx_id")
+            if data.get("license")
+            else None
+        ),
+        "created_at": data.get("created_at"),
+        "updated_at": data.get("updated_at"),
+        "default_branch": data.get("default_branch"),
+    }
