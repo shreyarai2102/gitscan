@@ -58,3 +58,20 @@ def get_repository_metadata(owner: str, repository: str):
         "updated_at": data.get("updated_at"),
         "default_branch": data.get("default_branch"),
     }
+def get_repository_commits(owner: str, repository: str):
+    endpoint = f"/repos/{owner}/{repository}/commits"
+
+    return github_get(endpoint)
+def get_repository_issues(owner: str, repository: str):
+    endpoint = f"/repos/{owner}/{repository}/issues"
+
+    return github_get(endpoint)
+#github api function
+def get_repository_pull_requests(owner: str, repository: str):
+    endpoint = f"/repos/{owner}/{repository}/pulls"
+
+    return github_get(endpoint)
+def get_repository_contributors(owner: str, repository: str):
+    endpoint = f"/repos/{owner}/{repository}/contributors"
+
+    return github_get(endpoint)

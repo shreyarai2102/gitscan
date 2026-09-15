@@ -1,6 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from utils.github_validator import extract_repo_details
-from services.github_service import get_repository_metadata
+from services.github_service import (
+    get_repository_metadata,
+    get_repository_commits,
+    get_repository_issues,
+    get_repository_pull_requests,
+    get_repository_contributors
+)
 from services.analysis_service import analyze_repository_data
 #created api router wowwwww
 router = APIRouter(
@@ -24,7 +30,11 @@ def analyze_repository(repo_url: str):
             owner,
             repository  
         )
-        result = analyze_repository_data(repository_data)
+        commits = get_repository_commits(owner, repository)
+        issues = get_repository_issues(owner, repository)
+        pull_requests = get_repository_pull_requests(owner, repository)
+        contributors = get_repository_contributors(owner, repository)
+        result = analyze_repository_data(repository_data, commits, issues, pull_requests, contributors)
 
     except Exception as error:
         raise HTTPException(
