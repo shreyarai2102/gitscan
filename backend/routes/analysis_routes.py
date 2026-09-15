@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from utils.github_validator import extract_repo_details
 from services.github_service import get_repository_metadata
+from services.analysis_service import analyze_repository_data
 #created api router wowwwww
 router = APIRouter(
     prefix="/api",
@@ -21,8 +22,9 @@ def analyze_repository(repo_url: str):
     try:
         repository_data = get_repository_metadata(
             owner,
-            repository
+            repository  
         )
+        result = analyze_repository_data(repository_data)
 
     except Exception as error:
         raise HTTPException(
@@ -30,4 +32,4 @@ def analyze_repository(repo_url: str):
             detail=str(error)
         )
 
-    return repository_data
+    return result
