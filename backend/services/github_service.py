@@ -75,3 +75,13 @@ def get_repository_contributors(owner: str, repository: str):
     endpoint = f"/repos/{owner}/{repository}/contributors"
 
     return github_get(endpoint)
+#GitHub repository tree API
+def get_repository_tree(owner: str, repository: str, branch: str):
+    endpoint = (
+        f"/repos/{owner}/{repository}/git/trees/"
+        f"{branch}?recursive=1"
+    )
+
+    data = github_get(endpoint)
+
+    return data.get("tree", [])

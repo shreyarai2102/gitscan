@@ -5,7 +5,8 @@ from services.github_service import (
     get_repository_commits,
     get_repository_issues,
     get_repository_pull_requests,
-    get_repository_contributors
+    get_repository_contributors,
+    get_repository_tree
 )
 from services.analysis_service import analyze_repository_data
 #created api router wowwwww
@@ -34,7 +35,8 @@ def analyze_repository(repo_url: str):
         issues = get_repository_issues(owner, repository)
         pull_requests = get_repository_pull_requests(owner, repository)
         contributors = get_repository_contributors(owner, repository)
-        result = analyze_repository_data(repository_data, commits, issues, pull_requests, contributors)
+        files = get_repository_tree(owner,repository, repository_data["default_branch"])
+        result = analyze_repository_data(repository_data, commits, issues, pull_requests, contributors, files) #Pass files to analysis
 
     except Exception as error:
         raise HTTPException(
