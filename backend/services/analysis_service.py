@@ -4,6 +4,7 @@ from analysis.pull_requests import analyze_pull_requests
 from analysis.contributors import analyze_contributors
 from analysis.documentation import analyze_documentation
 from analysis.security import analyze_security
+from analysis.scoring import calculate_overall_score
 def analyze_repository_data(
     repository_data: dict,
     commits=None,
@@ -27,6 +28,10 @@ def analyze_repository_data(
     security_result = analyze_security(
     repository_data
     )
+    overall_score = calculate_overall_score(
+    documentation_score=documentation_result["documentation_score"],
+    security_score=security_result["security_score"]
+    )
     return {
         "repository": repository_data,
         "analysis": {
@@ -37,5 +42,6 @@ def analyze_repository_data(
             "documentation": documentation_result,
             "testing": None,
             "security": security_result,
+            "score": overall_score,
         }
     }
