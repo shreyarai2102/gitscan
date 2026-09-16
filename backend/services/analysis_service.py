@@ -5,6 +5,7 @@ from analysis.contributors import analyze_contributors
 from analysis.documentation import analyze_documentation
 from analysis.security import analyze_security
 from analysis.scoring import calculate_overall_score
+from analysis.recommendations import get_all_recommendations
 def analyze_repository_data(
     repository_data: dict,
     commits=None,
@@ -32,16 +33,23 @@ def analyze_repository_data(
     documentation_score=documentation_result["documentation_score"],
     security_score=security_result["security_score"]
     )
+    analysis_data = {
+        "activity": activity_result,
+        "issues": issues_result,
+        "pull_requests": pull_requests_result,
+        "contributors": contributors_result,
+        "documentation": documentation_result,
+        "testing": None,
+        "security": security_result,
+        "score": overall_score
+    }
+    recommendations = get_all_recommendations(
+        analysis_data
+    )
     return {
         "repository": repository_data,
         "analysis": {
-            "activity": activity_result,
-            "issues": issues_result,
-            "pull_requests": pull_requests_result,
-            "contributors": contributors_result,
-            "documentation": documentation_result,
-            "testing": None,
-            "security": security_result,
-            "score": overall_score,
+            **analysis_data,
+            "recommendations": recommendations
         }
     }
