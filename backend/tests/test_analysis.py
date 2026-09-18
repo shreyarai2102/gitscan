@@ -1,6 +1,7 @@
 from analysis.testing import analyze_testing
 from analysis.scoring import calculate_overall_score
-from analysis.recommendations import get_all_recommendations
+from analysis.recommendations import get_all_recommendations 
+from analysis.security import analyze_security 
 
 
 def test_testing_with_test_files():
@@ -145,3 +146,21 @@ def test_recommendations_with_empty_analysis():
     assert isinstance(result["strengths"], list)
     assert isinstance(result["weak_areas"], list)
     assert isinstance(result["recommendations"], list)
+def test_security_with_license():
+    repository_data = {
+        "license": {
+            "name": "MIT License"
+        }
+    }
+
+    result = analyze_security(repository_data)
+
+    assert result["license_present"] is True
+    assert result["security_score"] == 5
+def test_security_without_license():
+    repository_data = {}
+
+    result = analyze_security(repository_data)
+
+    assert result["license_present"] is False
+    assert result["security_score"] == 0

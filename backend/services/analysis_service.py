@@ -1,3 +1,4 @@
+from analysis.testing import analyze_testing
 from analysis.activity import analyze_activity
 from analysis.issues import analyze_issues
 from analysis.pull_requests import analyze_pull_requests
@@ -29,17 +30,23 @@ def analyze_repository_data(
     security_result = analyze_security(
     repository_data
     )
+    testing_result = analyze_testing(files or [])
     overall_score = calculate_overall_score(
+    activity_score=activity_result.get("activity_score", 0),
+    maintenance_score=issues_result.get("maintenance_score", 0),
+    community_score=contributors_result.get("community_score", 0),
+    collaboration_score=pull_requests_result.get("collaboration_score", 0),
     documentation_score=documentation_result["documentation_score"],
-    security_score=security_result["security_score"]
-    )
+    security_score=security_result["security_score"],
+    testing_score=testing_result["testing_score"]
+)
     analysis_data = {
         "activity": activity_result,
         "issues": issues_result,
         "pull_requests": pull_requests_result,
         "contributors": contributors_result,
         "documentation": documentation_result,
-        "testing": None,
+        "testing": testing_result,
         "security": security_result,
         "score": overall_score
     }
