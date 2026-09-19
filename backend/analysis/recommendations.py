@@ -77,11 +77,10 @@ def generate_documentation_recommendations(analysis):
 #Testing Recommendations
 def generate_testing_recommendations(analysis):
 
-    testing = analysis.get("testing")
-
+    testing = analysis.get("testing", {})
     recommendations = []
 
-    if testing is None:
+    if not testing.get("testing_present", False):
         recommendations.append(
             "Add automated tests to improve repository reliability."
         )

@@ -17,6 +17,14 @@ def calculate_overall_score(
         + testing_score
         + security_score
     )
+    if total_score >= 80:
+        grade = "Excellent"
+    elif total_score >= 60:
+        grade = "Good"
+    elif total_score >= 40:
+        grade = "Needs Attention"
+    else:
+        grade = "Poor"
 
     return {
         "activity_score": activity_score,
@@ -27,5 +35,6 @@ def calculate_overall_score(
         "testing_score": testing_score,
         "security_score": security_score,
         "overall_score": total_score,
-        "max_score": 100
-    }
+        "max_score": 100,
+        "grade": grade
+        }

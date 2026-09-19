@@ -14,18 +14,22 @@ def analyze_testing(files):
 
     test_files = []
 
-    test_keywords = [
-        "test",
-        "tests",
-        "pytest",
-        "unittest",
-        "jest",
-        "spec"
-    ]
-
     for name in file_names:
 
-        if any(keyword in name for keyword in test_keywords):
+        file_name = name.split("/")[-1]
+        file_name_without_extension = file_name.rsplit(".", 1)[0]
+
+        is_test_file = (
+            file_name.startswith("test_")
+            or file_name.startswith("test.")
+            or file_name_without_extension.endswith("_test")
+            or ".spec." in file_name
+            or name.startswith("tests/")
+            or "/tests/" in f"/{name}/"
+            or "__tests__/" in name
+        )
+
+        if is_test_file:
             test_files.append(name)
 
     testing_present = len(test_files) > 0
