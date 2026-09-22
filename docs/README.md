@@ -9,3 +9,5 @@ This folder contains documentation for the GitScan project.
 # date 16 sept 
 
 analysis code done 
+
+# date 22 sept till phase 20 postman testing and database connection with backend is done
