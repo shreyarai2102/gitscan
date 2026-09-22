@@ -1,5 +1,5 @@
-from database import SessionLocal
-from crud import (
+from backend.database.database import SessionLocal
+from backend.database.crud import (
     create_repository,
     get_repository,
     create_analysis_result,

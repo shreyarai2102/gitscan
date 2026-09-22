@@ -1,5 +1,5 @@
-from database import engine, Base
-from models import Repository, AnalysisResult
+from backend.database.database import engine, Base
+from backend.database.models import Repository, AnalysisResult
 
 
 print("Creating database tables...")

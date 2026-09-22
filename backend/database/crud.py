@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from models import Repository, AnalysisResult
+from backend.database.models import Repository, AnalysisResult
 
 
 def create_repository(
