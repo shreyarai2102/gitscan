@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "dependencies": {
-    "axios": "latest",
+    "axios": "^1.20.0",
     "react": "latest",
     "react-dom": "latest",
-    "recharts": "latest"
+    "recharts": "^3.10.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.1",
