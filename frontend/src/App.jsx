@@ -62,7 +62,7 @@ function App() {
     <main className="app">
       <header className="app-header">
         <h1>GitScan</h1>
-        <p>GitHub Repository Intelligence Dashboard</p>
+        <p>GitHub Repository Quality & Analytics Platform</p>
       </header>
 
       <section className="search-section">

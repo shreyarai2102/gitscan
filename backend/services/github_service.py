@@ -82,7 +82,9 @@ def get_repository_issues(owner: str, repository: str):
     return github_get(endpoint)
 #github api function
 def get_repository_pull_requests(owner: str, repository: str):
-    endpoint = f"/repos/{owner}/{repository}/pulls"
+    return github_get(
+        f"/repos/{owner}/{repository}/pulls?state=all"
+    )
 
     return github_get(endpoint)
 def get_repository_contributors(owner: str, repository: str):
