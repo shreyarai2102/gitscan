@@ -6,9 +6,12 @@ function Score({ score }) {
       <div className="score-card">
         <div className="overall-score">
           <span>Overall Score</span>
+
           <strong>
             {score?.overall_score ?? 0}/{score?.max_score ?? 100}
           </strong>
+
+          <span>{score?.grade ?? "N/A"}</span>
         </div>
 
         <div className="score-grid">

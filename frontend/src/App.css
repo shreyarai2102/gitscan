@@ -465,6 +465,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 
   padding-bottom: 24px;
   margin-bottom: 24px;
@@ -472,7 +473,7 @@ button {
   border-bottom: 1px solid rgba(71, 85, 105, 0.35);
 }
 
-.overall-score span {
+.overall-score > span:first-child {
   color: #94a3b8;
 
   font-size: 14px;
@@ -480,6 +481,8 @@ button {
 }
 
 .overall-score strong {
+  margin-left: auto;
+
   color: #67e8f9;
 
   font-size: clamp(34px, 5vw, 48px);
@@ -488,6 +491,20 @@ button {
   letter-spacing: -2px;
 }
 
+.overall-score > span:last-child {
+  padding: 7px 12px;
+
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.12);
+
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
 .score-grid {
   display: grid;
 
@@ -650,32 +667,31 @@ button {
 /* =========================================================
    RECOMMENDATIONS
    ========================================================= */
-
 .recommendations-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
 .recommendation-card {
   min-height: 190px;
-
   padding: 21px;
-
-  background: rgba(15, 23, 42, 0.8);
-
+  background:
+    linear-gradient(
+      145deg,
+      rgba(17, 27, 45, 0.96),
+      rgba(12, 19, 33, 0.96)
+    );
   border: 1px solid rgba(71, 85, 105, 0.5);
   border-radius: 14px;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .recommendation-card h3 {
   margin: 0 0 17px;
-
   color: #f1f5f9;
-
   font-size: 15px;
   font-weight: 750;
 }
@@ -687,17 +703,16 @@ button {
 
 .recommendation-card li {
   margin-bottom: 10px;
-
   color: #94a3b8;
-
   font-size: 12px;
   line-height: 1.6;
 }
 
 .recommendation-card p {
+  margin: 0;
   color: #64748b;
-
   font-size: 12px;
+  line-height: 1.6;
 }
 
 /* =========================================================
