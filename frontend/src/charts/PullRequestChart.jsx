@@ -9,15 +9,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const data = [
-  {
-    name: "Pull Requests",
-    Open: 6,
-    Closed: 9,
-  },
-];
+function PullRequestChart({ pullRequests }) {
+  const data = [
+    {
+      name: "Pull Requests",
+      Open: pullRequests?.open_pull_requests ?? 0,
+      Closed: pullRequests?.closed_pull_requests ?? 0,
+    },
+  ];
 
-function PullRequestChart() {
   return (
     <section className="pull-request-chart-section">
       <h2>Pull Request Status</h2>
@@ -50,47 +50,9 @@ function PullRequestChart() {
               tick={{ fill: "#94a3b8" }}
             />
 
-            <Tooltip
-              cursor={{
-                fill: "#334155",
-                opacity: 0.25,
-              }}
-              contentStyle={{
-                backgroundColor: "#111827",
-                border: "1px solid #8b5cf6",
-                borderRadius: "10px",
-                color: "#f8fafc",
-                boxShadow: "0 8px 20px rgba(0, 0, 0, 0.35)",
-              }}
-              labelStyle={{
-                color: "#f8fafc",
-                fontWeight: "700",
-              }}
-              itemStyle={{
-                color: "#67e8f9",
-              }}
-            />
+            <Tooltip />
 
-            <Legend
-              wrapperStyle={{
-                paddingTop: "12px",
-                color: "#cbd5e1",
-              }}
-              formatter={(value) => (
-                <span
-                  style={{
-                    color:
-                      value === "Open"
-                        ? "#a78bfa"
-                        : "#67e8f9",
-                    fontWeight: "600",
-                    marginLeft: "4px",
-                  }}
-                >
-                  {value}
-                </span>
-              )}
-            />
+            <Legend />
 
             <Bar
               dataKey="Open"

@@ -1,14 +1,30 @@
+import os
 import requests
+from dotenv import load_dotenv
+
+load_dotenv("backend/.env")
+
 GITHUB_API_URL = "https://api.github.com"
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 
 def github_get(endpoint: str):
     url = f"{GITHUB_API_URL}{endpoint}"
 
-    try:
-        response = requests.get(url, timeout=10)
-        response.raise_for_status()
+    headers = {
+        "Accept": "application/vnd.github+json"
+    }
 
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=10
+        )
+        response.raise_for_status()
         return response.json()
 
     except requests.exceptions.Timeout:

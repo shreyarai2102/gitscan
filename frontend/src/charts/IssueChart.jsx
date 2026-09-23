@@ -9,15 +9,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const data = [
-  {
-    name: "Issues",
-    Open: 12,
-    Closed: 8,
-  },
-];
+function IssueChart({ issues }) {
+  const data = [
+    {
+      name: "Issues",
+      Open: issues?.open_issues ?? 0,
+      Closed: issues?.closed_issues ?? 0,
+    },
+  ];
 
-function IssueChart() {
   return (
     <section className="issue-chart-section">
       <h2>Issue Status</h2>
@@ -39,47 +39,21 @@ function IssueChart() {
               vertical={false}
             />
 
-            <XAxis dataKey="name" stroke="#94a3b8" tick={{ fill: "#94a3b8" }} />
-
-            <YAxis stroke="#94a3b8" tick={{ fill: "#94a3b8" }} />
-
-            <Tooltip
-              cursor={{
-                fill: "#334155",
-                opacity: 0.25,
-              }}
-              contentStyle={{
-                backgroundColor: "#111827",
-                border: "1px solid #8b5cf6",
-                borderRadius: "10px",
-                color: "#f8fafc",
-                boxShadow: "0 8px 20px rgba(0, 0, 0, 0.35)",
-              }}
-              labelStyle={{
-                color: "#f8fafc",
-                fontWeight: "700",
-              }}
-              itemStyle={{
-                color: "#67e8f9",
-              }}
+            <XAxis
+              dataKey="name"
+              stroke="#94a3b8"
+              tick={{ fill: "#94a3b8" }}
             />
-            <Legend
-              wrapperStyle={{
-                paddingTop: "12px",
-                color: "#cbd5e1",
-              }}
-              formatter={(value) => (
-                <span
-                  style={{
-                    color: value === "Open" ? "#a78bfa" : "#67e8f9",
-                    fontWeight: "600",
-                    marginLeft: "4px",
-                  }}
-                >
-                  {value}
-                </span>
-              )}
+
+            <YAxis
+              stroke="#94a3b8"
+              tick={{ fill: "#94a3b8" }}
             />
+
+            <Tooltip />
+
+            <Legend />
+
             <Bar
               dataKey="Open"
               fill="#8b5cf6"

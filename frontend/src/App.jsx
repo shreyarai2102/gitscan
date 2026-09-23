@@ -13,6 +13,7 @@ import "./App.css";
 function App() {
   const [repoUrl, setRepoUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [analysisData, setAnalysisData] = useState(null);
 
   const handleAnalyze = async () => {
     if (!repoUrl.trim()) {
@@ -23,7 +24,10 @@ function App() {
 
     try {
       const data = await analyzeRepository(repoUrl);
+
       console.log("Analysis Result:", data);
+
+      setAnalysisData(data);
     } catch (error) {
       console.error("Analysis Error:", error);
     } finally {
@@ -39,7 +43,9 @@ function App() {
       </header>
 
       <section className="search-section">
-        <label htmlFor="repo-url">Analyze GitHub Repository URL</label>
+        <label htmlFor="repo-url">
+          Analyze GitHub Repository URL
+        </label>
 
         <div className="search-box">
           <input
@@ -50,29 +56,56 @@ function App() {
             onChange={(e) => setRepoUrl(e.target.value)}
           />
 
-          <button type="button" onClick={handleAnalyze} disabled={loading}>
+          <button
+            type="button"
+            onClick={handleAnalyze}
+            disabled={loading}
+          >
             {loading ? "Analyzing..." : "Analyze Repository"}
           </button>
         </div>
 
-        {loading && <p className="loading-message">Analyzing repository...</p>}
+        {loading && (
+          <p className="loading-message">
+            Analyzing repository...
+          </p>
+        )}
       </section>
 
-      <RepositoryOverview />
+      {analysisData && (
+        <>
+          <RepositoryOverview
+            repository={analysisData.repository}
+          />
 
-      <Activity />
+          <Activity
+            activity={analysisData.analysis.activity}
+          />
 
-      <Issues />
+          <Issues
+            issues={analysisData.analysis.issues}
+          />
 
-      <IssueChart />
+          <IssueChart
+            issues={analysisData.analysis.issues}
+          />
 
-      <PullRequests />
+          <PullRequests
+            pullRequests={analysisData.analysis.pull_requests}
+          />
 
-      <PullRequestChart />
+          <PullRequestChart
+            pullRequests={analysisData.analysis.pull_requests}
+          />
+        </>
+      )}
+
       <footer className="app-footer">
         <div className="footer-line"></div>
 
-        <p>GitScan • GitHub Repository Intelligence Dashboard</p>
+        <p>
+          GitScan • GitHub Repository Intelligence Dashboard
+        </p>
 
         <span>Built with React & Recharts</span>
       </footer>

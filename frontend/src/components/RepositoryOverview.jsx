@@ -1,65 +1,71 @@
-function RepositoryOverview() {
+function RepositoryOverview({ repository }) {
   return (
     <section className="repository-overview">
       <h2>Repository Overview</h2>
 
       <div className="overview-grid">
-
         <div className="info-card">
           <span>📦 Repository Name</span>
-          <strong>GitScan</strong>
+          <strong>{repository?.name || "N/A"}</strong>
         </div>
 
         <div className="info-card">
           <span>👤 Owner</span>
-          <strong>Shreya Rai</strong>
+          <strong>{repository?.owner || "N/A"}</strong>
         </div>
 
         <div className="info-card">
           <span>📝 Description</span>
-          <strong>GitHub Repository Analysis Platform</strong>
+          <strong>{repository?.description || "No description"}</strong>
         </div>
 
         <div className="info-card">
           <span>⭐ Stars</span>
-          <strong>128</strong>
+          <strong>{repository?.stars ?? 0}</strong>
         </div>
 
         <div className="info-card">
           <span>🍴 Forks</span>
-          <strong>24</strong>
+          <strong>{repository?.forks ?? 0}</strong>
         </div>
 
         <div className="info-card">
           <span>🐛 Open Issues</span>
-          <strong>12</strong>
+          <strong>{repository?.open_issues ?? 0}</strong>
         </div>
 
         <div className="info-card">
           <span>💻 Language</span>
-          <strong>JavaScript</strong>
+          <strong>{repository?.language || "N/A"}</strong>
         </div>
 
         <div className="info-card">
           <span>📜 License</span>
-          <strong>MIT</strong>
+          <strong>{repository?.license || "No license detected"}</strong>
         </div>
 
         <div className="info-card">
           <span>🌿 Default Branch</span>
-          <strong>main</strong>
+          <strong>{repository?.default_branch || "N/A"}</strong>
         </div>
 
         <div className="info-card">
           <span>📅 Created Date</span>
-          <strong>Jan 10, 2026</strong>
+          <strong>
+            {repository?.created_at
+              ? new Date(repository.created_at).toLocaleDateString()
+              : "N/A"}
+          </strong>
         </div>
 
         <div className="info-card">
           <span>🔄 Updated Date</span>
-          <strong>Sep 22, 2026</strong>
+          <strong>
+            {repository?.updated_at
+              ? new Date(repository.updated_at).toLocaleDateString()
+              : "N/A"}
+          </strong>
         </div>
-
       </div>
     </section>
   );
