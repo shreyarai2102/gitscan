@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { analyzeRepository } from "./services/api";
-
+import Score from "./components/Score";
 import RepositoryOverview from "./components/RepositoryOverview";
 import Activity from "./components/Activity";
 import Issues from "./components/Issues";
 import IssueChart from "./charts/IssueChart";
 import PullRequests from "./components/PullRequests";
 import PullRequestChart from "./charts/PullRequestChart";
-
+import RepositoryDetails from "./components/RepositoryDetails";
 import "./App.css";
 
 function App() {
@@ -77,10 +77,16 @@ function App() {
           <RepositoryOverview
             repository={analysisData.repository}
           />
-
+          <Score score={analysisData.analysis.score} />
           <Activity
             activity={analysisData.analysis.activity}
           />
+           <RepositoryDetails
+              contributors={analysisData.analysis.contributors}
+              documentation={analysisData.analysis.documentation}
+              testing={analysisData.analysis.testing}
+              security={analysisData.analysis.security}
+           />
 
           <Issues
             issues={analysisData.analysis.issues}
@@ -97,6 +103,7 @@ function App() {
           <PullRequestChart
             pullRequests={analysisData.analysis.pull_requests}
           />
+    
         </>
       )}
 
