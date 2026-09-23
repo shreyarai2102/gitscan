@@ -1,164 +1,214 @@
-/* =====================================================
-   GitScan — Final Dashboard UI
-   ===================================================== */
+/* =========================================================
+   GITSCAN
+   GitHub Repository Quality & Analytics Platform
+   ========================================================= */
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  width: 100%;
-  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-width: 320px;
 
-  font-family: Inter, Arial, Helvetica, sans-serif;
-
-  color: #f8fafc;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 
   background:
     radial-gradient(
-      circle at 15% 5%,
-      rgba(124, 92, 255, 0.14),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 85% 15%,
-      rgba(34, 211, 238, 0.09),
+      circle at 15% 10%,
+      rgba(99, 102, 241, 0.12),
       transparent 28%
     ),
-    #111827;
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(34, 211, 238, 0.08),
+      transparent 25%
+    ),
+    #080d18;
 
-  overflow-x: hidden;
+  color: #e5e7eb;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+button,
+input {
+  font: inherit;
 }
 
-/* =====================================================
+button {
+  cursor: pointer;
+}
+
+/* =========================================================
    APP
-   ===================================================== */
+   ========================================================= */
 
 .app {
-  width: 100%;
-  max-width: 1250px;
-
+  width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
-
-  padding: 48px 30px 70px;
+  padding: 45px 0 70px;
 }
 
-/* =====================================================
+/* =========================================================
    HEADER
-   ===================================================== */
+   ========================================================= */
 
 .app-header {
-  text-align: center;
-  margin-bottom: 38px;
+  position: relative;
+
+  padding: 48px 42px;
+  margin-bottom: 30px;
+
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 24px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(30, 41, 59, 0.88),
+      rgba(15, 23, 42, 0.92)
+    );
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  overflow: hidden;
+}
+
+.app-header::before {
+  content: "";
+
+  position: absolute;
+  width: 280px;
+  height: 280px;
+
+  top: -150px;
+  right: -100px;
+
+  background: rgba(99, 102, 241, 0.16);
+  border-radius: 50%;
+
+  filter: blur(20px);
+}
+
+.app-header::after {
+  content: "";
+
+  position: absolute;
+  width: 180px;
+  height: 180px;
+
+  bottom: -130px;
+  left: 25%;
+
+  background: rgba(34, 211, 238, 0.08);
+  border-radius: 50%;
+
+  filter: blur(30px);
 }
 
 .app-header h1 {
+  position: relative;
+  z-index: 1;
+
   margin: 0;
 
-  font-size: 48px;
-  line-height: 1.1;
+  font-size: clamp(42px, 7vw, 72px);
+  line-height: 0.95;
+  font-weight: 850;
+  letter-spacing: -3px;
 
-  font-weight: 800;
+  background: linear-gradient(
+    100deg,
+    #ffffff 10%,
+    #c7d2fe 50%,
+    #67e8f9 100%
+  );
 
-  letter-spacing: -1px;
-
-  background: linear-gradient(90deg, #c4b5fd, #67e8f9);
-
-  background-clip: text;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  text-shadow: 0 0 30px rgba(139, 92, 246, 0.12);
+  background-clip: text;
+  color: transparent;
 }
 
 .app-header p {
-  margin: 12px 0 0;
+  position: relative;
+  z-index: 1;
+
+  margin: 16px 0 0;
 
   color: #94a3b8;
 
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
   letter-spacing: 0.2px;
 }
 
-/* =====================================================
-   SEARCH SECTION
-   ===================================================== */
+/* =========================================================
+   SEARCH
+   ========================================================= */
 
 .search-section {
-  width: 100%;
-
+  margin-bottom: 42px;
   padding: 26px;
 
-  margin-bottom: 26px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 18px;
 
-  background: linear-gradient(
-    145deg,
-    rgba(35, 48, 69, 0.94),
-    rgba(27, 39, 58, 0.94)
-  );
+  background: rgba(15, 23, 42, 0.78);
 
-  border: 1px solid #35445b;
-
-  border-radius: 17px;
-
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
 
 .search-section label {
   display: block;
 
-  margin-bottom: 11px;
-
-  text-align: center;
+  margin-bottom: 12px;
 
   color: #cbd5e1;
 
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
 .search-box {
   display: flex;
-
-  width: 100%;
-
   gap: 12px;
 }
 
 .search-box input {
   flex: 1;
-
   min-width: 0;
 
-  height: 47px;
+  height: 52px;
 
-  padding: 0 16px;
-
-  background: #111827;
-
-  border: 1px solid #475569;
-
-  border-radius: 10px;
+  padding: 0 17px;
 
   color: #f8fafc;
+  background: #0b1220;
 
-  font-size: 14px;
+  border: 1px solid #334155;
+  border-radius: 11px;
 
   outline: none;
 
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .search-box input::placeholder {
@@ -166,311 +216,366 @@ body {
 }
 
 .search-box input:focus {
-  border-color: #8b5cf6;
+  background: #0d1525;
+  border-color: #818cf8;
 
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+  box-shadow:
+    0 0 0 3px rgba(129, 140, 248, 0.1);
 }
 
 .search-box button {
-  height: 47px;
+  flex-shrink: 0;
 
-  padding: 0 25px;
+  height: 52px;
+  padding: 0 24px;
 
-  border: none;
+  border: 0;
+  border-radius: 11px;
 
-  border-radius: 10px;
+  color: #ffffff;
 
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  font-weight: 750;
 
-  color: white;
+  background: linear-gradient(
+    135deg,
+    #6366f1,
+    #4f46e5
+  );
 
-  font-size: 14px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  white-space: nowrap;
-
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+  box-shadow:
+    0 8px 25px rgba(79, 70, 229, 0.25);
 
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.search-box button:hover {
-  transform: translateY(-2px);
+.search-box button:hover:not(:disabled) {
+  transform: translateY(-1px);
 
-  box-shadow: 0 12px 25px rgba(99, 102, 241, 0.32);
-}
-
-.search-box button:active {
-  transform: translateY(0);
+  box-shadow:
+    0 12px 30px rgba(79, 70, 229, 0.35);
 }
 
 .search-box button:disabled {
   opacity: 0.6;
-
   cursor: not-allowed;
-
-  transform: none;
 }
 
 .loading-message {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
 
-  text-align: center;
-
-  color: #22d3ee;
-
+  color: #67e8f9;
   font-size: 13px;
   font-weight: 600;
 }
 
-/* =====================================================
-   MAIN SECTIONS
-   ===================================================== */
+.error-message {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+
+  color: #fecaca;
+
+  background: rgba(127, 29, 29, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 9px;
+
+  font-size: 13px;
+}
+
+/* =========================================================
+   SECTION STRUCTURE
+   ========================================================= */
 
 .repository-overview,
+.score-section,
 .activity-section,
+.repository-details,
+.recommendations-section,
 .issues-section,
 .issue-chart-section,
 .pull-requests-section,
 .pull-request-chart-section {
-  width: 100%;
-
-  padding: 26px;
-
-  margin-bottom: 24px;
-
-  background: linear-gradient(
-    145deg,
-    rgba(31, 43, 62, 0.94),
-    rgba(27, 39, 57, 0.94)
-  );
-
-  border: 1px solid #35445b;
-
-  border-radius: 17px;
-
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.13);
-
-  backdrop-filter: blur(8px);
+  margin-bottom: 42px;
 }
 
-/* =====================================================
-   SECTION HEADINGS
-   ===================================================== */
-
-.repository-overview h2,
-.activity-section h2,
-.issues-section h2,
-.issue-chart-section h2,
-.pull-requests-section h2,
-.pull-request-chart-section h2 {
-  margin: 0 0 21px;
-
-  text-align: center;
+.repository-overview > h2,
+.score-section > h2,
+.activity-section > h2,
+.repository-details > h2,
+.recommendations-section > h2,
+.issues-section > h2,
+.issue-chart-section > h2,
+.pull-requests-section > h2,
+.pull-request-chart-section > h2 {
+  margin: 0 0 18px;
 
   color: #f8fafc;
 
-  font-size: 20px;
-  font-weight: 750;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 780;
+
+  letter-spacing: -0.6px;
 }
 
-.repository-overview h2::before,
-.activity-section h2::before,
-.issues-section h2::before,
-.issue-chart-section h2::before,
-.pull-requests-section h2::before,
-.pull-request-chart-section h2::before {
-  content: "";
-
-  display: inline-block;
-
-  width: 4px;
-  height: 20px;
-
-  margin-right: 9px;
-
-  vertical-align: -3px;
-
-  border-radius: 5px;
-
-  background: linear-gradient(#8b5cf6, #22d3ee);
+.section-header {
+  margin-bottom: 20px;
 }
 
-/* =====================================================
-   REPOSITORY GRID
-   ===================================================== */
+.section-header .section-label {
+  margin: 0 0 6px;
+
+  color: #818cf8;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.section-header h2 {
+  margin: 0;
+
+  color: #f8fafc;
+
+  font-size: 25px;
+  font-weight: 780;
+  letter-spacing: -0.6px;
+}
+
+/* =========================================================
+   REPOSITORY OVERVIEW
+   ========================================================= */
+
+.repository-overview {
+  padding: 0;
+}
 
 .overview-grid {
   display: grid;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
 
-  gap: 14px;
+  gap: 12px;
 }
 
-/* =====================================================
-   INFO CARDS
-   ===================================================== */
-
 .info-card {
-  min-height: 94px;
+  min-height: 108px;
 
   display: flex;
-
   flex-direction: column;
-
-  align-items: center;
-
+  align-items: flex-start;
   justify-content: center;
 
-  padding: 18px;
+  padding: 19px 20px;
 
-  text-align: center;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(30, 41, 59, 0.9),
+      rgba(15, 23, 42, 0.82)
+    );
 
-  background: linear-gradient(145deg, #293952, #243249);
-
-  border: 1px solid #3d4d65;
-
-  border-radius: 12px;
+  border: 1px solid rgba(71, 85, 105, 0.62);
+  border-radius: 14px;
 
   transition:
-    transform 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .info-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 
-  border-color: #6675a0;
+  border-color: rgba(129, 140, 248, 0.45);
 
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(36, 49, 73, 0.95),
+      rgba(18, 27, 45, 0.9)
+    );
 }
 
 .info-card span {
   display: block;
 
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 
-  color: #a5b4fc;
+  color: #64748b;
 
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .info-card strong {
   display: block;
 
-  color: #f8fafc;
+  max-width: 100%;
 
-  font-size: 15px;
-  font-weight: 750;
+  color: #f1f5f9;
+
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+
+  word-break: break-word;
 }
 
-/* Highlight important repository values */
+.info-card:nth-child(1) strong {
+  color: #c7d2fe;
+}
 
 .info-card:nth-child(4) strong {
   color: #facc15;
 }
 
-.info-card:nth-child(6) strong {
-  color: #22d3ee;
+.wide-card {
+  grid-column: span 2;
 }
 
-.info-card:nth-child(7) strong {
-  color: #a78bfa;
+/* =========================================================
+   SCORE
+   ========================================================= */
+
+.score-card {
+  padding: 28px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(17, 27, 45, 0.96),
+      rgba(12, 19, 33, 0.96)
+    );
+
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  border-radius: 20px;
+
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-/* =====================================================
-   ACTIVITY / ISSUES / PR GRIDS
-   ===================================================== */
+.overall-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+
+  border-bottom: 1px solid rgba(71, 85, 105, 0.35);
+}
+
+.overall-score span {
+  color: #94a3b8;
+
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.overall-score strong {
+  color: #67e8f9;
+
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -2px;
+}
+
+.score-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.score-grid > div {
+  min-height: 100px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 17px;
+
+  background: rgba(30, 41, 59, 0.58);
+
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  border-radius: 12px;
+}
+
+.score-grid span {
+  color: #94a3b8;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.score-grid strong {
+  color: #f8fafc;
+
+  font-size: 25px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   ACTIVITY
+   ========================================================= */
 
 .activity-grid,
 .issues-grid,
 .pull-requests-grid {
   display: grid;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
 
-  gap: 14px;
+  gap: 12px;
 }
 
 .activity-card,
 .issue-card,
 .pr-card {
-  position: relative;
-
-  min-height: 112px;
+  min-height: 125px;
 
   display: flex;
-
   flex-direction: column;
+  justify-content: space-between;
 
-  align-items: center;
+  padding: 19px;
 
-  justify-content: center;
+  background: rgba(15, 23, 42, 0.78);
 
-  padding: 20px;
-
-  text-align: center;
-
-  overflow: hidden;
-
-  background: linear-gradient(145deg, #293952, #243249);
-
-  border: 1px solid #3d4d65;
-
-  border-radius: 12px;
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  border-radius: 14px;
 
   transition:
-    transform 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
-}
-
-/* Top accent */
-
-.activity-card::before,
-.issue-card::before,
-.pr-card::before {
-  content: "";
-
-  position: absolute;
-
-  top: 0;
-  left: 0;
-
-  width: 100%;
-  height: 3px;
-
-  background: linear-gradient(90deg, #8b5cf6, #22d3ee);
-
-  opacity: 0.85;
+    transform 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .activity-card:hover,
 .issue-card:hover,
 .pr-card:hover {
-  transform: translateY(-4px);
-
-  border-color: #6675a0;
-
-  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.4);
 }
 
 .activity-card span,
 .issue-card span,
 .pr-card span {
-  margin-bottom: 9px;
+  color: #94a3b8;
 
-  color: #9fb0c9;
-
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .activity-card strong,
@@ -478,60 +583,293 @@ body {
 .pr-card strong {
   color: #f8fafc;
 
-  font-size: 22px;
+  font-size: 26px;
+  line-height: 1.2;
   font-weight: 800;
 
-  line-height: 1.2;
+  word-break: break-word;
 }
 
-/* Number accents */
-
-.activity-card:nth-child(1) strong,
-.issue-card:nth-child(1) strong,
-.pr-card:nth-child(1) strong {
-  color: #a78bfa;
+.activity-card:nth-child(1) strong {
+  color: #a5b4fc;
 }
 
-.activity-card:nth-child(2) strong,
-.issue-card:nth-child(2) strong,
-.pr-card:nth-child(2) strong {
-  color: #22d3ee;
+.activity-card:nth-child(2) strong {
+  font-size: 17px;
 }
 
-.activity-card:nth-child(3) strong,
-.pr-card:nth-child(3) strong {
-  color: #c4b5fd;
+.activity-card:nth-child(3) strong {
+  font-size: 18px;
 }
 
-/* =====================================================
-   CHART CONTAINER
-   ===================================================== */
+/* =========================================================
+   REPOSITORY ANALYSIS
+   ========================================================= */
+
+.details-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.detail-card {
+  min-height: 145px;
+
+  padding: 20px;
+
+  background: rgba(15, 23, 42, 0.78);
+
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  border-radius: 14px;
+}
+
+.detail-card h3 {
+  margin: 0 0 18px;
+
+  color: #e2e8f0;
+
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.detail-card p {
+  margin: 9px 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+.detail-card strong {
+  color: #cbd5e1;
+}
+
+/* =========================================================
+   RECOMMENDATIONS
+   ========================================================= */
+
+.recommendations-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.recommendation-card {
+  min-height: 190px;
+
+  padding: 21px;
+
+  background: rgba(15, 23, 42, 0.8);
+
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  border-radius: 14px;
+}
+
+.recommendation-card h3 {
+  margin: 0 0 17px;
+
+  color: #f1f5f9;
+
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.recommendation-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.recommendation-card li {
+  margin-bottom: 10px;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.recommendation-card p {
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+/* =========================================================
+   CHARTS
+   ========================================================= */
+
+.issue-chart-section,
+.pull-request-chart-section {
+  padding: 23px;
+
+  background: rgba(15, 23, 42, 0.72);
+
+  border: 1px solid rgba(71, 85, 105, 0.48);
+  border-radius: 16px;
+}
 
 .chart-container {
   width: 100%;
-  height: 330px;
+  height: 300px;
+  min-height: 300px;
 
-  padding: 12px;
-
-  background: linear-gradient(145deg, #172237, #141f33);
-
-  border: 1px solid #34445c;
-
-  border-radius: 12px;
-
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  padding: 8px 0;
 }
 
-/* =====================================================
-   RESPONSIVE
-   ===================================================== */
+/* =========================================================
+   FOOTER
+   ========================================================= */
 
-@media (max-width: 850px) {
-  .overview-grid,
-  .activity-grid,
-  .issues-grid,
-  .pull-requests-grid {
+.app-footer {
+  margin-top: 60px;
+  padding: 10px 0 5px;
+
+  text-align: center;
+}
+
+.footer-line {
+  width: 100%;
+  height: 1px;
+
+  margin-bottom: 22px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(99, 102, 241, 0.4),
+    transparent
+  );
+}
+
+.team-title {
+  margin: 0 0 14px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.team-members {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+
+  margin-bottom: 20px;
+}
+
+.team-members span {
+  color: #94a3b8;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  transition:
+    color 0.2s ease;
+}
+
+.team-members span:hover {
+  color: #c7d2fe;
+}
+
+.project-footer {
+  margin: 0 0 6px;
+
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tech-stack {
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 500;
+}
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 950px) {
+  .app {
+    width: min(100% - 28px, 900px);
+    padding-top: 25px;
+  }
+
+  .overview-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide-card {
+    grid-column: span 2;
+  }
+
+  .score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .app {
+    width: min(100% - 20px, 650px);
+    padding-top: 15px;
+  }
+
+  .app-header {
+    padding: 35px 24px;
+    border-radius: 18px;
+  }
+
+  .app-header h1 {
+    font-size: 48px;
+  }
+
+  .app-header p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .search-section {
+    padding: 20px;
   }
 
   .search-box {
@@ -541,74 +879,66 @@ body {
   .search-box button {
     width: 100%;
   }
-}
-
-@media (max-width: 600px) {
-  .app {
-    padding: 32px 15px 50px;
-  }
-
-  .app-header h1 {
-    font-size: 38px;
-  }
-
-  .app-header p {
-    font-size: 14px;
-  }
 
   .overview-grid,
   .activity-grid,
   .issues-grid,
-  .pull-requests-grid {
+  .pull-requests-grid,
+  .details-grid {
     grid-template-columns: 1fr;
   }
 
-  .repository-overview,
-  .activity-section,
-  .issues-section,
-  .issue-chart-section,
-  .pull-requests-section,
-  .pull-request-chart-section {
+  .wide-card {
+    grid-column: span 1;
+  }
+
+  .score-card {
     padding: 20px;
   }
 
-  .chart-container {
-    height: 280px;
+  .overall-score {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .overall-score strong {
+    font-size: 40px;
+  }
+
+  .score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .issue-chart-section,
+  .pull-request-chart-section {
+    padding: 17px;
   }
 }
-/* =========================================
-   FOOTER
-   ========================================= */
 
-.app-footer {
-  text-align: center;
-  padding-top: 12px;
-}
+@media (max-width: 430px) {
+  .app-header h1 {
+    font-size: 40px;
+    letter-spacing: -2px;
+  }
 
-.footer-line {
-  width: 100%;
-  height: 1px;
+  .app-header p {
+    font-size: 13px;
+  }
 
-  margin-bottom: 20px;
+  .score-grid {
+    grid-template-columns: 1fr;
+  }
 
-  background: linear-gradient(90deg, transparent, #475569, transparent);
-}
-
-.app-footer p {
-  margin: 0;
-
-  color: #94a3b8;
-
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.app-footer span {
-  display: block;
-
-  margin-top: 7px;
-
-  color: #64748b;
-
-  font-size: 11px;
+  .repository-overview > h2,
+  .score-section > h2,
+  .activity-section > h2,
+  .repository-details > h2,
+  .recommendations-section > h2,
+  .issues-section > h2,
+  .issue-chart-section > h2,
+  .pull-requests-section > h2,
+  .pull-request-chart-section > h2 {
+    font-size: 21px;
+  }
 }
