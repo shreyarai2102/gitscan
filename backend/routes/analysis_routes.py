@@ -1,12 +1,8 @@
 from backend.database.database import SessionLocal
 from backend.database.crud import create_repository, create_analysis_result
-
 import json
-
 from fastapi import APIRouter, HTTPException
-
 from backend.utils.github_validator import extract_repo_details
-
 from backend.services.github_service import (
     get_repository_metadata,
     get_repository_commits,

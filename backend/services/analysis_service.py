@@ -1,12 +1,12 @@
-from analysis.testing import analyze_testing
-from analysis.activity import analyze_activity
-from analysis.issues import analyze_issues
-from analysis.pull_requests import analyze_pull_requests
-from analysis.contributors import analyze_contributors
-from analysis.documentation import analyze_documentation
-from analysis.security import analyze_security
-from analysis.scoring import calculate_overall_score
-from analysis.recommendations import get_all_recommendations
+from backend.analysis.testing import analyze_testing
+from backend.analysis.activity import analyze_activity
+from backend.analysis.issues import analyze_issues
+from backend.analysis.pull_requests import analyze_pull_requests
+from backend.analysis.contributors import analyze_contributors
+from backend.analysis.documentation import analyze_documentation
+from backend.analysis.security import analyze_security
+from backend.analysis.scoring import calculate_overall_score
+from backend.analysis.recommendations import get_all_recommendations
 def analyze_repository_data(
     repository_data: dict,
     commits=None,
