@@ -1,9 +1,13 @@
 from backend.database.database import SessionLocal
 from backend.database.crud import create_repository, create_analysis_result
+
 import json
+
 from fastapi import APIRouter, HTTPException
-from utils.github_validator import extract_repo_details
-from services.github_service import (
+
+from backend.utils.github_validator import extract_repo_details
+
+from backend.services.github_service import (
     get_repository_metadata,
     get_repository_commits,
     get_repository_issues,
@@ -11,12 +15,17 @@ from services.github_service import (
     get_repository_contributors,
     get_repository_tree
 )
-from services.analysis_service import analyze_repository_data
-#created an API router wowwwww
+
+from backend.services.analysis_service import analyze_repository_data
+
+
+# Created an API router
 router = APIRouter(
     prefix="/api",
     tags=["Analysis"]
 )
+
+
 @router.get("/analyze")
 def analyze_repository(repo_url: str):
 
@@ -28,16 +37,32 @@ def analyze_repository(repo_url: str):
             status_code=400,
             detail=str(error)
         )
+
     try:
         repository_data = get_repository_metadata(
             owner,
             repository
         )
 
-        commits = get_repository_commits(owner, repository)
-        issues = get_repository_issues(owner, repository)
-        pull_requests = get_repository_pull_requests(owner, repository)
-        contributors = get_repository_contributors(owner, repository)
+        commits = get_repository_commits(
+            owner,
+            repository
+        )
+
+        issues = get_repository_issues(
+            owner,
+            repository
+        )
+
+        pull_requests = get_repository_pull_requests(
+            owner,
+            repository
+        )
+
+        contributors = get_repository_contributors(
+            owner,
+            repository
+        )
 
         files = get_repository_tree(
             owner,
@@ -110,6 +135,7 @@ def analyze_repository(repo_url: str):
 
     except Exception as error:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail=f"Database error: {str(error)}"
