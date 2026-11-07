@@ -1,0 +1,10 @@
+[2026-11-07 22:12:56] This is codeql database index-files --include-extension=.yaml --include-extension=.yml --also-match-lgtm-index-filters --size-limit=5m --language yaml -- D:\Shreya Rai\proj\gitscan\backend\codeql_test_db
+[2026-11-07 22:12:56] Log file was started late.
+[2026-11-07 22:12:56] Using index-files script D:\tools\codeql-win64\codeql\yaml\tools\index-files.cmd.
+[2026-11-07 22:12:56] [PROGRESS] database index-files> Scanning for files in D:\Shreya Rai\proj\gitscan\backend\codeql_test_repo...
+[2026-11-07 22:12:56] Calling plumbing command: codeql resolve files --include-extension=.yaml --include-extension=.yml --also-match-lgtm-index-filters --size-limit=5m D:\Shreya Rai\proj\gitscan\backend\codeql_test_repo --format=json
+[2026-11-07 22:12:56] [PROGRESS] resolve files> Scanning D:\Shreya Rai\proj\gitscan\backend\codeql_test_repo...
+[2026-11-07 22:12:56] Plumbing command codeql resolve files completed:
+                      [ ]
+[2026-11-07 22:12:56] [DETAILS] database index-files> Found 0 files.
+[2026-11-07 22:12:56] Terminating normally.

@@ -1,0 +1,13 @@
+---
+sourceLocationPrefix: D:\Shreya Rai\proj\gitscan\backend\codeql_test_repo
+baselineLinesOfCode: 8
+unicodeNewlines: false
+columnKind: utf32
+primaryLanguage: python
+creationMetadata:
+  cliVersion: 2.27.4
+  creationTime: 2026-11-07T16:42:51.843373300Z
+buildMode: none
+overlayDatabase: false
+overlayBaseDatabase: false
+finalised: true
