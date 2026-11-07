@@ -1,3 +1,4 @@
+
 from collections import Counter
 
 
@@ -21,13 +22,10 @@ def analyze_security_results(scanner_results, license_present=False):
 
     for scanner_result in scanner_results:
 
-        scanner_name = scanner_result.get(
-            "scanner", "Unknown"
-        )
-
-        status = scanner_result.get(
-            "status", "failed"
-        )
+        scanner_name = scanner_result.get("scanner", "Unknown")
+        status = str(
+            scanner_result.get("status", "failed")
+        ).lower()
 
         scanner_statuses.append({
             "scanner": scanner_name,
@@ -35,53 +33,67 @@ def analyze_security_results(scanner_results, license_present=False):
             "message": scanner_result.get("message")
         })
 
-        findings.extend(
-            scanner_result.get("findings", [])
-        )
+        for finding in scanner_result.get("findings", []):
 
-    # Count findings by severity.
+            severity = str(
+                finding.get("severity", "UNKNOWN")
+            ).upper()
+
+            if severity not in SEVERITY_DEDUCTIONS:
+                severity = "UNKNOWN"
+
+            normalized_finding = {
+                **finding,
+                "severity": severity
+            }
+
+            findings.append(normalized_finding)
+
     severity_counts = Counter(
-        finding.get("severity", "UNKNOWN").upper()
-        for finding in findings
+        finding["severity"] for finding in findings
     )
 
-    # Calculate deductions.
     total_deduction = sum(
-        SEVERITY_DEDUCTIONS.get(
-            finding.get("severity", "UNKNOWN").upper(),
-            0.0
-        )
+        SEVERITY_DEDUCTIONS[finding["severity"]]
         for finding in findings
     )
 
     completed_scanners = sum(
-        1 for scanner in scanner_statuses
-        if scanner["status"] == "completed"
+        scanner["status"] == "completed"
+        for scanner in scanner_statuses
     )
 
-    failed_scanners = sum(
-        1 for scanner in scanner_statuses
-        if scanner["status"] == "failed"
-    )
+    total_scanners = len(scanner_statuses)
 
-    # A score is unavailable if no scanner completed.
     if completed_scanners == 0:
+
         security_score = 0.0
         score_status = "unavailable"
+
+        if (
+            total_scanners > 0
+            and all(
+                scanner["status"] == "not_applicable"
+                for scanner in scanner_statuses
+            )
+        ):
+            scan_status = "not_applicable"
+        else:
+            scan_status = "failed"
+
     else:
+
         security_score = max(
             0.0,
             round(10.0 - total_deduction, 2)
         )
+
         score_status = "available"
 
-    # Report incomplete coverage separately.
-    if completed_scanners == 0:
-        scan_status = "failed"
-    elif failed_scanners > 0:
-        scan_status = "partial"
-    else:
-        scan_status = "completed"
+        if completed_scanners == total_scanners:
+            scan_status = "completed"
+        else:
+            scan_status = "partial"
 
     return {
         "license_present": bool(license_present),
@@ -89,6 +101,7 @@ def analyze_security_results(scanner_results, license_present=False):
         "score_status": score_status,
         "scan_status": scan_status,
         "total_findings": len(findings),
+
         "severity_counts": {
             "critical": severity_counts.get("CRITICAL", 0),
             "high": severity_counts.get("HIGH", 0),
@@ -96,6 +109,7 @@ def analyze_security_results(scanner_results, license_present=False):
             "low": severity_counts.get("LOW", 0),
             "unknown": severity_counts.get("UNKNOWN", 0)
         },
+
         "scanner_statuses": scanner_statuses,
         "findings": findings
     }

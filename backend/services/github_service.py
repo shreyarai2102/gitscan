@@ -71,6 +71,7 @@ def get_repository_metadata(owner: str, repository: str):
         "created_at": data.get("created_at"),
         "updated_at": data.get("updated_at"),
         "default_branch": data.get("default_branch"),
+        "private": data.get("private", True),
     }
 def get_repository_commits(owner: str, repository: str):
     endpoint = f"/repos/{owner}/{repository}/commits"

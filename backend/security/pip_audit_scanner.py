@@ -5,7 +5,7 @@ import sys
 
 from pathlib import Path
 
-from security.scanner_config import (
+from backend.security.scanner_config import (
     SCANNER_TIMEOUT,
     MAX_FINDINGS,
     EXCLUDED_DIRECTORIES
