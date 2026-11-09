@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { analyzeRepository } from "./services/api";
 
@@ -30,9 +31,11 @@ function App() {
     setAnalysisData(null);
 
     try {
-      const data = await analyzeRepository(repoUrl);
+      const data = await analyzeRepository(repoUrl.trim());
+
       console.log("Analysis Result:", data);
       setAnalysisData(data);
+
     } catch (error) {
       console.error("Analysis Error:", error);
 
@@ -48,11 +51,16 @@ function App() {
         setError(
           "GitHub or analysis service is temporarily unavailable."
         );
+      } else if (error.response?.status === 500) {
+        setError(
+          "Database error occurred while saving analysis."
+        );
       } else {
         setError(
           "Something went wrong while analyzing the repository."
         );
       }
+
     } finally {
       setLoading(false);
     }
@@ -60,11 +68,14 @@ function App() {
 
   return (
     <main className="app">
+
+      {/* Header */}
       <header className="app-header">
         <h1>GitScan</h1>
         <p>GitHub Repository Quality & Analytics Platform</p>
       </header>
 
+      {/* Repository Search */}
       <section className="search-section">
         <label htmlFor="repo-url">
           Analyze GitHub Repository URL
@@ -77,6 +88,7 @@ function App() {
             placeholder="https://github.com/owner/repository"
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
+            disabled={loading}
           />
 
           <button
@@ -90,7 +102,7 @@ function App() {
 
         {loading && (
           <p className="loading-message">
-            Analyzing repository...
+            Analyzing repository. Please wait...
           </p>
         )}
 
@@ -101,6 +113,7 @@ function App() {
         )}
       </section>
 
+      {/* Analysis Dashboard */}
       {analysisData && (
         <>
           <RepositoryOverview
@@ -144,24 +157,28 @@ function App() {
         </>
       )}
 
+      {/* Footer */}
       <footer className="app-footer">
         <div className="footer-line"></div>
 
-       <h1>GITSCAN</h1>
-       <p>GitHub Repository Quality & Analytics Platform</p>
+        <h1>GITSCAN</h1>
 
-        <span>
-          Built with React & Recharts
-        </span>
-         <p className="team-title">Project Team</p>
+        <p>
+          GitHub Repository Quality & Analytics Platform
+        </p>
+
+        <span>Built with React & Recharts</span>
+
+        <p className="team-title">Project Team</p>
+
         <div className="team-members">
-           <span>Shreya Rai</span>
-           <span>Karman Kaur Nayyar</span>
-           <span>Anju</span>
-           <span>Harleen Kaur</span>
-         </div>
-
+          <span>Shreya Rai</span>
+          <span>Karman Kaur Nayyar</span>
+          <span>Anju</span>
+          <span>Harleen Kaur</span>
+        </div>
       </footer>
+
     </main>
   );
 }
