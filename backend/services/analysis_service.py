@@ -52,7 +52,11 @@ def analyze_repository_data(
         community_score=contributors_result.get("community_score", 0),
         collaboration_score=pull_requests_result.get("collaboration_score", 0),
         documentation_score=documentation_result["documentation_score"],
-        security_score=security_result["security_score"],
+        security_score=(
+           security_result["security_score"]
+           if security_result.get("score_status") == "available"
+           else None
+        ),
         testing_score=testing_result["testing_score"]
     )
 

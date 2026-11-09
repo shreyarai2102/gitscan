@@ -5,7 +5,7 @@ import sys
 
 from pathlib import Path
 
-from backend.security.scanner_config import(
+from backend.security.scanner_config import (
     SCANNER_TIMEOUT,
     MAX_FINDINGS,
     EXCLUDED_DIRECTORIES
@@ -29,14 +29,20 @@ def run_bandit_scan(repository_path: str) -> dict:
             "findings": []
         }
 
-    # Check for Python source files
-    python_files = list(repo_path.rglob("*.py"))
+    # Check for Python files outside excluded directories
+    python_files = [
+        path for path in repo_path.rglob("*.py")
+        if not any(
+            part in EXCLUDED_DIRECTORIES
+            for part in path.relative_to(repo_path).parts
+        )
+    ]
 
     if not python_files:
         return {
             "scanner": "Bandit",
             "status": "not_applicable",
-            "message": "No Python files found.",
+            "message": "No Python files found outside excluded directories.",
             "total_findings": 0,
             "findings": []
         }
@@ -75,8 +81,8 @@ def run_bandit_scan(repository_path: str) -> dict:
             return {
                 "scanner": "Bandit",
                 "status": "failed",
-                "message": result.stderr.strip() or
-                           "Bandit execution failed.",
+                "message": result.stderr.strip()
+                or "Bandit execution failed.",
                 "total_findings": 0,
                 "findings": []
             }
@@ -87,13 +93,23 @@ def run_bandit_scan(repository_path: str) -> dict:
         findings = []
 
         for item in raw_findings[:MAX_FINDINGS]:
+
+            # Convert absolute paths into repository-relative paths
+            finding_path = Path(item.get("filename", ""))
+
+            if finding_path.is_absolute():
+                try:
+                    finding_path = finding_path.resolve().relative_to(repo_path)
+                except ValueError:
+                    finding_path = Path(item.get("filename", ""))
+
             findings.append({
                 "tool": "Bandit",
                 "rule_id": item.get("test_id"),
                 "severity": item.get("issue_severity"),
                 "confidence": item.get("issue_confidence"),
                 "message": item.get("issue_text"),
-                "file": item.get("filename"),
+                "file": finding_path.as_posix(),
                 "line": item.get("line_number"),
                 "cwe": item.get("issue_cwe", {}).get("id")
             })

@@ -1,5 +1,6 @@
 
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -22,6 +23,42 @@ GITLEAKS_EXE = (
     / "Gitleaks.Gitleaks_Microsoft.Winget.Source_8wekyb3d8bbwe"
     / "gitleaks.exe"
 )
+
+
+def normalize_gitleaks_path(file_path, scan_root):
+    """Convert Gitleaks paths into repository-relative paths."""
+
+    if not file_path:
+        return ""
+
+    reported_path = str(file_path).replace("\\", "/")
+    root_path = str(scan_root.resolve()).replace("\\", "/")
+
+    # Remove the temporary scan root from absolute paths.
+    root_prefix = root_path.rstrip("/") + "/"
+
+    if reported_path.lower().startswith(root_prefix.lower()):
+        return reported_path[len(root_prefix):]
+
+    # Handle paths containing the temporary directory name.
+    match = re.search(
+        r"gitscan_[^/]+/(.+)$",
+        reported_path,
+        re.IGNORECASE
+    )
+
+    if match:
+        return match.group(1)
+
+    # Preserve paths that are already repository-relative.
+    if (
+        not re.match(r"^[A-Za-z]:/", reported_path)
+        and not reported_path.startswith("/")
+    ):
+        return reported_path
+
+    # Fallback: do not expose absolute machine paths.
+    return Path(reported_path).name
 
 
 def run_gitleaks_scan(repo_path):
@@ -129,7 +166,13 @@ def run_gitleaks_scan(repo_path):
             for finding in raw_findings:
 
                 rule_id = finding.get("RuleID", "unknown")
-                file_path = finding.get("File", "")
+
+                # Convert temporary paths to repository-relative paths.
+                file_path = normalize_gitleaks_path(
+                    finding.get("File", ""),
+                    scan_root
+                )
+
                 line = finding.get("StartLine", 0)
 
                 fingerprint = (
