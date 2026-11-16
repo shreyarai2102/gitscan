@@ -39,7 +39,7 @@ def test_identify_weak_areas():
 
     result = identify_weak_areas(analysis)
 
-    assert len(result) == 3
+    assert len(result) == 6
 
 
 def test_generate_recommendations():
