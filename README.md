@@ -1,71 +1,246 @@
-# GitScan
+# GitScan – GitHub Repository Quality & Analytics Platform
 
-GitScan is a GitHub Repository Analysis Platform that analyzes public GitHub repositories and provides useful insights about their activity, documentation, testing, security, collaboration, and overall repository quality.
+GitScan is a web-based GitHub Repository Analysis Platform that evaluates the quality, maintenance, collaboration, and security of public GitHub repositories.
 
-The project uses the GitHub REST API to collect repository data, processes the data through different analysis modules, calculates scores, generates recommendations, and stores the analysis results in a MySQL database.
-
----
+It collects repository information using the GitHub REST API, analyzes different quality parameters, calculates an overall score out of 100, and generates recommendations to help developers improve their repositories.
 
 ## Features
 
-- GitHub repository URL validation
-- Repository metadata analysis
-- Commit and activity analysis
-- Issue analysis
-- Pull request analysis
-- Contributor analysis
-- Documentation analysis
-- Testing detection
-- Basic security analysis
-- Repository scoring
-- Automated recommendations
-- MySQL database storage
-- REST API using FastAPI
-- React-based frontend
-- Swagger API documentation
-- Automated backend testing using Pytest
-- API testing using Postman
+- **Repository Analysis:** Analyze public GitHub repositories using their URLs.
+- **Activity Analysis:** Evaluate repository commits and development activity.
+- **Maintenance Analysis:** Examine repository maintenance and update patterns.
+- **Documentation Analysis:** Evaluate README files and other documentation.
+- **Community Analysis:** Analyze repository engagement and community-related information.
+- **Collaboration Analysis:** Examine contributors and collaboration activity.
+- **Testing Analysis:** Evaluate the availability of tests and testing-related files.
+- **Security Analysis:** Scan repositories using automated security tools.
+- **Recommendation Engine:** Generate rule-based suggestions based on analysis results.
+- **Interactive Dashboard:** Display analysis results using charts and visualizations.
+- **Database Integration:** Store repository and analysis records using MySQL.
+- **API Documentation:** Explore and test backend endpoints through Swagger UI.
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Charts | Recharts |
+| HTTP Client | Axios |
+| Backend | Python, FastAPI |
+| API Communication | GitHub REST API |
+| Data Processing | Pandas, NumPy |
+| Database | MySQL |
+| ORM | SQLAlchemy |
+| Security Scanning | Bandit, pip-audit, Gitleaks, CodeQL |
+| Testing | Pytest |
+
+## Security Tools
+
+GitScan integrates four security tools to identify potential security issues in public repositories.
+
+| Tool | Purpose |
+|---|---|
+| Bandit | Detects common security issues in Python source code. |
+| pip-audit | Identifies known vulnerabilities in Python dependencies. |
+| Gitleaks | Detects exposed secrets and credentials. |
+| CodeQL | Performs static code analysis to identify potential security vulnerabilities. |
+
+Security findings are normalized and classified by severity. Test and fixture findings are distinguished from application code findings when calculating the security score.
+
+## Repository Scoring Model
+
+GitScan evaluates repositories using seven parameters.
+
+| Parameter | Weight |
+|---|---:|
+| Activity | 20 |
+| Maintenance | 20 |
+| Documentation | 15 |
+| Community | 15 |
+| Collaboration | 10 |
+| Testing | 10 |
+| Security | 10 |
+| **Total** | **100** |
+
+The overall score represents the weighted evaluation of the repository across these parameters.
+
+## System Architecture
+
+The project follows a frontend-backend architecture.
+
+1. **Frontend:** Users enter a GitHub repository URL and view the analysis results.
+2. **Backend:** FastAPI receives requests and coordinates the analysis process.
+3. **GitHub API:** Repository metadata and related information are collected.
+4. **Analysis Modules:** Evaluate the seven repository quality parameters.
+5. **Security Engine:** Runs the integrated security scanners.
+6. **Scoring Engine:** Calculates the overall repository score.
+7. **Recommendation Engine:** Generates suggestions based on identified weaknesses.
+8. **Database:** MySQL stores repository and analysis records.
+9. **Dashboard:** React and Recharts display the results.
+
+## Project Structure
+
+```text
+GitScan/
+│
+├── backend/
+│   ├── routes/
+│   │   └── analysis_routes.py
+│   ├── services/
+│   ├── security/
+│   ├── tests/
+│   ├── utils/
+│   └── main.py
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── README.md
+└── .gitignore
+```
+
+*Note: This is a simplified representation of the project structure.*
+
+## Installation and Setup
+
+### Prerequisites
+
+Install the following before running the project:
+
+- Python 3.10 or later
+- Node.js and npm
+- MySQL Server
+- Git
+- Required security scanning tools
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/shreyarai2102/gitscan.git
+cd gitscan
+```
+
+### 2. Backend Setup
+
+Create and activate a virtual environment if one does not already exist:
+
+```bash
+python -m venv backend/.venv
+```
+
+For Windows PowerShell:
+
+```powershell
+.\backend\.venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies:
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+Configure the required database and environment variables according to your local setup.
+
+Start the backend:
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+Backend URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local frontend URL displayed in your terminal.
+
+## API Documentation
+
+GitScan uses FastAPI to provide REST API endpoints.
+
+**Main Analysis Endpoint**
+
+```http
+GET /api/analyze?repo_url=https://github.com/psf/requests
+```
+
+**Example Request**
+
+```text
+http://127.0.0.1:8000/api/analyze?repo_url=https://github.com/psf/requests
+```
+
+**Swagger Documentation**
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+Swagger UI allows developers to explore and test the available API endpoints.
+
+## Testing
+
+GitScan uses Pytest for backend testing.
+
+Run the tests from the project root:
+
+```bash
+pytest backend/tests/
+```
+
+The tests cover backend functionality, repository analysis, and recommendation logic.
+
+## Current Limitations
+
+- Currently supports public GitHub repositories.
+- Analysis depends on information available through the GitHub REST API.
+- Very large repositories may require additional processing time.
+- Security scanner findings may require manual verification.
+- The recommendation engine currently uses predefined rules rather than AI-generated recommendations.
+- The scoring model can be further refined using larger datasets and additional evaluation criteria.
+
+## Future Scope
+
+- AI-powered personalized recommendations.
+- AI-based repository quality prediction.
+- Repository comparison and ranking.
+- Historical score tracking.
+- Automated PDF reports.
+- Advanced code quality analysis.
+- Private repository support.
+- Enhanced collaboration analytics.
+
+## Project Team
+
+Developed as a B.Tech Computer Science and Engineering Minor Project.
+
+## References
+
+- [GitHub REST API Documentation](https://docs.github.com/en/rest)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [React Documentation](https://react.dev/)
+- [Python Documentation](https://docs.python.org/3/)
+- [MySQL Documentation](https://dev.mysql.com/doc/)
+- [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
+- [Bandit Documentation](https://bandit.readthedocs.io/)
+- [pip-audit Documentation](https://pypi.org/project/pip-audit/)
+- [Gitleaks Documentation](https://github.com/gitleaks/gitleaks)
+- [CodeQL Documentation](https://codeql.github.com/docs/)
 
 ---
 
-## Project Architecture
-
-The basic flow of GitScan is:
-
-```text
-GitHub Repository URL
-        |
-        v
-   URL Validation
-        |
-        v
-    GitHub API
-        |
-        v
-   Data Collection
-        |
-        v
- Analysis Modules
-        |
-        +---- Activity
-        +---- Issues
-        +---- Pull Requests
-        +---- Contributors
-        +---- Documentation
-        +---- Testing
-        +---- Security
-        |
-        v
-      Scoring
-        |
-        v
- Recommendations
-        |
-        v
-     MySQL Database
-        |
-        v
-    JSON Response
-        |
-        v
-   React Frontend
+**GitScan – Making GitHub Repository Analysis Simpler, Smarter, and More Structured.**
