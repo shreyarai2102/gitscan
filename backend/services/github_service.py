@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 from dotenv import load_dotenv
@@ -49,7 +50,7 @@ def github_get(endpoint: str):
 
 
 def get_repository(owner: str, repository: str):
-    endpoint = f"/repos/{owner}/{repository}"
+    endpoint = f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}"
 
     return github_get(endpoint)
 
@@ -76,29 +77,29 @@ def get_repository_metadata(owner: str, repository: str):
         "private": data.get("private", True),
     }
 def get_repository_commits(owner: str, repository: str):
-    endpoint = f"/repos/{owner}/{repository}/commits"
+    endpoint = f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}/commits"
 
     return github_get(endpoint)
 def get_repository_issues(owner: str, repository: str):
-    endpoint = f"/repos/{owner}/{repository}/issues"
+    endpoint = f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}/issues"
 
     return github_get(endpoint)
 #github api function
 def get_repository_pull_requests(owner: str, repository: str):
     return github_get(
-        f"/repos/{owner}/{repository}/pulls?state=all"
+        f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}/pulls?state=all"
     )
 
     return github_get(endpoint)
 def get_repository_contributors(owner: str, repository: str):
-    endpoint = f"/repos/{owner}/{repository}/contributors"
+    endpoint = f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}/contributors"
 
     return github_get(endpoint)
 #GitHub repository tree API
 def get_repository_tree(owner: str, repository: str, branch: str):
     endpoint = (
-        f"/repos/{owner}/{repository}/git/trees/"
-        f"{branch}?recursive=1"
+        f"/repos/{quote(owner, safe='')}/{quote(repository, safe='')}/git/trees/"
+        f"{quote(branch, safe='')}?recursive=1"
     )
 
     data = github_get(endpoint)

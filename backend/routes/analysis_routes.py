@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from backend.services import job_service
 from backend.utils.github_validator import extract_repo_details
+from backend.utils.rate_limit import enforce_rate_limit
 
 
 router = APIRouter(
@@ -16,8 +17,10 @@ class AnalyzeRequest(BaseModel):
 
 
 @router.post("/analyze", status_code=status.HTTP_202_ACCEPTED)
-def enqueue_analysis(payload: AnalyzeRequest):
+def enqueue_analysis(payload: AnalyzeRequest, request: Request):
     """Validate the URL and hand the scan to a background worker."""
+
+    enforce_rate_limit(request)
 
     repo_url = payload.repo_url.strip()
 

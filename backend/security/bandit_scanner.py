@@ -10,6 +10,7 @@ from backend.security.scanner_config import (
     MAX_FINDINGS,
     EXCLUDED_DIRECTORIES
 )
+from backend.security.subprocess_env import scanner_environment
 
 
 def run_bandit_scan(repository_path: str) -> dict:
@@ -73,7 +74,8 @@ def run_bandit_scan(repository_path: str) -> dict:
             text=True,
             timeout=SCANNER_TIMEOUT,
             shell=False,
-            check=False
+            check=False,
+            env=scanner_environment()
         )
 
         # Bandit exit code 1 means findings were detected.

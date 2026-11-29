@@ -1,4 +1,4 @@
-from analysis.pull_requests import analyze_pull_requests
+from backend.analysis.pull_requests import analyze_pull_requests
 
 
 def test_pull_request_analysis():

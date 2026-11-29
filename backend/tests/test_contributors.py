@@ -1,4 +1,4 @@
-from analysis.contributors import analyze_contributors
+from backend.analysis.contributors import analyze_contributors
 
 
 def test_contributor_analysis():

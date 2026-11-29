@@ -12,6 +12,7 @@ from backend.security.scanner_config import (
     EXCLUDED_DIRECTORIES,
     resolve_gitleaks_executable,
 )
+from backend.security.subprocess_env import scanner_environment
 
 
 def normalize_gitleaks_path(file_path, scan_root):
@@ -134,6 +135,7 @@ def run_gitleaks_scan(repo_path):
                 timeout=SCANNER_TIMEOUT,
                 shell=False,
                 check=False,
+                env=scanner_environment(),
             )
 
             if process.returncode not in (0, 1):

@@ -16,6 +16,7 @@ from backend.security.scanner_config import (
     resolve_codeql_executable,
     resolve_codeql_query_suite,
 )
+from backend.security.subprocess_env import scanner_environment
 
 
 def get_severity(rule_properties):
@@ -131,7 +132,8 @@ def run_codeql_scan(repository_path: str) -> dict:
                 text=True,
                 timeout=CODEQL_CREATE_TIMEOUT,
                 shell=False,
-                check=False
+                check=False,
+                env=scanner_environment()
             )
 
             if create_result.returncode != 0:
@@ -160,7 +162,8 @@ def run_codeql_scan(repository_path: str) -> dict:
                 text=True,
                 timeout=CODEQL_ANALYZE_TIMEOUT,
                 shell=False,
-                check=False
+                check=False,
+                env=scanner_environment()
             )
 
             if analyze_result.returncode != 0:

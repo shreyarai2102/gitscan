@@ -10,6 +10,7 @@ from backend.security.scanner_config import (
     MAX_FINDINGS,
     EXCLUDED_DIRECTORIES
 )
+from backend.security.subprocess_env import scanner_environment
 
 
 def run_pip_audit_scan(repository_path: str) -> dict:
@@ -74,7 +75,8 @@ def run_pip_audit_scan(repository_path: str) -> dict:
                 text=True,
                 timeout=SCANNER_TIMEOUT,
                 shell=False,
-                check=False
+                check=False,
+                env=scanner_environment()
             )
 
             # Exit code 1 can indicate detected vulnerabilities.

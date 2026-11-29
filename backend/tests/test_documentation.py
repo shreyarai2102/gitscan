@@ -1,4 +1,4 @@
-from analysis.documentation import analyze_documentation
+from backend.analysis.documentation import analyze_documentation
 
 
 def test_documentation_analysis():

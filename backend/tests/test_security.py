@@ -1,4 +1,4 @@
-from analysis.security import analyze_security
+from backend.analysis.security import analyze_security
 
 
 def test_security_with_license():
