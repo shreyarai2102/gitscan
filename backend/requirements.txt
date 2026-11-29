@@ -3,7 +3,7 @@
 # Heavy analytics packages (pandas, numpy, matplotlib, seaborn, pillow)
 # were removed because no backend module imports them.
 
-fastapi==0.141.1
+fastapi==0.165.0
 uvicorn[standard]==0.54.0
 
 SQLAlchemy==2.0.52
