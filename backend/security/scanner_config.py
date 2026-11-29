@@ -106,10 +106,21 @@ def resolve_codeql_query_suite(codeql_exe: Path | None) -> Path | None:
     if codeql_exe is None:
         return None
 
+    # Older CodeQL bundles stored suites under the CLI's qlpacks directory.
     qlpacks = codeql_exe.parent / "qlpacks" / "codeql" / "python-queries"
 
+    # Current CLI bundles download query packs into the user's CodeQL cache.
+    installed_packs = (
+        Path.home() / ".codeql" / "packages" / "codeql" / "python-queries"
+    )
+
     matches = sorted(
-        qlpacks.glob("*/codeql-suites/python-security-extended.qls"),
+        [
+            *qlpacks.glob("*/codeql-suites/python-security-extended.qls"),
+            *installed_packs.glob(
+                "*/codeql-suites/python-security-extended.qls"
+            ),
+        ],
         key=_version_key
     )
 
