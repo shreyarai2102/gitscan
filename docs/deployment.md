@@ -73,6 +73,7 @@ the frontend separately from source with its own `VITE_API_BASE_URL`.
    | `CODEQL_RAM_MB` | `4096` |
    | `CODEQL_THREADS` | `2` |
    | `JOB_QUEUE_SIZE` | `4` |
+   | `JOB_EXECUTION_MODE` | `worker` for the hybrid setup; `inline` when the pod runs scanners itself |
 
 6. The public URL is `https://<POD_ID>-8000.proxy.runpod.net`.
    **Use Stop/Start, never Terminate.** Stop preserves the pod ID, the proxy
@@ -133,3 +134,55 @@ and `progress` changing between scanners.
 | `/ready` returns 503 | Supabase unreachable or paused | Resume the project in the dashboard; check the pooler URL |
 | Jobs stuck in `queued` | No worker after a restart | Restart the pod; stale jobs are marked failed at startup |
 | `429` on submit | Queue is full | Wait for the current scan to finish |
+| Jobs stay `queued` in hybrid mode | Local worker is stopped or the PC is asleep | Start the worker container; it claims pending jobs on wake |
+
+## 8. Hybrid local worker (recommended)
+
+Running CodeQL on your own machine keeps the expensive scanner off RunPod while
+the API stays public on the pod. The split is database-backed: the API writes
+queued jobs to Supabase, and the local worker claims them with an atomic update.
+No inbound port, tunnel, or public IP is needed on your machine.
+
+### Setup
+
+1. Install Docker Desktop and enable **Start Docker Desktop when you sign in**.
+2. Copy `.env.worker.example` to `.env.worker` and set `DATABASE_URL` and
+   `GITHUB_TOKEN`. The committed `.gitignore` keeps this file out of Git.
+3. Start the worker:
+
+   ```bash
+   docker compose -f docker-compose.worker.yml up -d
+   docker compose -f docker-compose.worker.yml logs -f
+   ```
+
+   The container uses `ghcr.io/shreyarai2102/gitscan-backend:full`, so CodeQL
+   is already installed. It has no published ports and no host volumes.
+4. On the RunPod pod, use the `slim` image and set `JOB_EXECUTION_MODE=worker`.
+   The pod then only accepts requests, writes jobs, and serves polling reads.
+5. Start the pod shortly before a demo. The worker container is already
+   running and picks up queued jobs immediately.
+
+### Verify the split
+
+```bash
+curl https://<POD_ID>-8000.proxy.runpod.net/health
+curl -X POST https://<POD_ID>-8000.proxy.runpod.net/api/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"repo_url":"https://github.com/psf/requests"}'
+docker compose -f docker-compose.worker.yml logs -f
+```
+
+The logs should show `Claimed job <id>` followed by `Finished job <id>`, while
+the browser polls the job to `completed`.
+
+### Operational notes
+
+- If the PC sleeps or Docker stops, jobs stay `queued` and the worker claims
+  them when it returns. The API returns `429` once the shared queue is full.
+- The worker retries stale `running` jobs from a previous container start and
+  marks them failed after `WORKER_STALE_MINUTES`.
+- Only public repositories are downloaded and scanned. The worker runs as the
+  unprivileged `gitscan` user with dropped capabilities, a temporary filesystem
+  for scan data, and no access to the Docker socket or host files.
+- To fall back to pod-only execution, change `JOB_EXECUTION_MODE` to `inline`,
+  switch the pod back to the `full` image, and stop the local container.

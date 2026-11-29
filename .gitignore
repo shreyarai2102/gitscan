@@ -14,6 +14,7 @@ frontend/temp-vite/
 .env.*
 !.env.example
 !**/.env.example
+!.env.worker.example
 
 # Local scanner fixtures and generated test repositories
 backend/codeql_test_db/
@@ -28,4 +29,3 @@ backend/pip_audit_test_repo/
 .DS_Store
 Thumbs.db
 .vercel
-.env*
