@@ -133,6 +133,10 @@ function App() {
     } catch (err) {
       if (controller.cancelled) return;
 
+      const detail = err.response?.data?.detail;
+      const serverMessage =
+        typeof detail === "string" && detail ? detail : null;
+
       if (!err.response || transientFailures >= MAX_TRANSIENT_POLL_FAILURES) {
         setBackendOnline(false);
         setError(
@@ -141,11 +145,12 @@ function App() {
       } else if (err.response.status === 400) {
         setError("Invalid GitHub repository URL.");
       } else if (err.response.status === 429) {
+        // Show the real reason: rate limit vs full queue are different.
         setError(
-          "Another analysis is already running. Try again shortly."
+          serverMessage || "Too many requests. Try again shortly."
         );
       } else if (err.response.status === 503) {
-        setError("Database is not ready. Try again shortly.");
+        setError(serverMessage || "Database is not ready. Try again shortly.");
       } else {
         setError(
           "Something went wrong while analyzing the repository."
