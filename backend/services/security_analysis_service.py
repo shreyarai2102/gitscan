@@ -11,6 +11,7 @@ from backend.security.bandit_scanner import run_bandit_scan
 from backend.security.pip_audit_scanner import run_pip_audit_scan
 from backend.security.gitleaks_scanner import run_gitleaks_scan
 from backend.security.codeql_scanner import run_codeql_scan
+from backend.security.scanner_config import CODEQL_ENABLED
 from backend.security.security_engine import analyze_security_results
 
 # Repository download and extraction limits
@@ -177,6 +178,15 @@ def analyze_repository_security(repository_data):
         ("pip-audit", run_pip_audit_scan),
         ("CodeQL", run_codeql_scan)
     ]
+
+    # The slim image does not ship CodeQL. Omitting the scanner keeps
+    # scan_status meaningful instead of permanently reporting "partial".
+    if not CODEQL_ENABLED:
+        scanner_functions = [
+            (name, function)
+            for name, function in scanner_functions
+            if name != "CodeQL"
+        ]
 
     license_present = bool(repository_data.get("license"))
 
