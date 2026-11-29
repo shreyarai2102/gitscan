@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: build an isolated virtual environment.
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim-bookworm AS dependencies
+FROM python:3.15-slim-bookworm AS dependencies
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -22,7 +22,7 @@ RUN python -m pip install -r /tmp/requirements.txt
 # ---------------------------------------------------------------------------
 # Stage 2: runtime image.
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 
 ARG TARGETARCH=amd64
 
