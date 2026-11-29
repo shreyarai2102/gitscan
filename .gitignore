@@ -6,10 +6,20 @@ __pycache__/
 # Node
 frontend/node_modules/
 frontend/dist/
+frontend/venv/
+frontend/temp-vite/
 
 # Environment variables
 .env
 .env.*
+!.env.example
+!**/.env.example
+
+# Local scanner fixtures and generated test repositories
+backend/codeql_test_db/
+backend/codeql_test_repo/
+backend/gitleaks_test_repo/
+backend/pip_audit_test_repo/
 
 # VS Code
 .vscode/

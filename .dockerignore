@@ -1,0 +1,31 @@
+.git
+.github
+.gitignore
+.gitattributes
+
+# Never ship local secrets or environments.
+.env
+.env.*
+!**/.env.example
+
+# Python
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/venv
+**/.pytest_cache
+**/.mypy_cache
+
+# Node
+**/node_modules
+**/dist
+
+# Local scanner fixtures and generated test repositories.
+backend/codeql_test_db
+backend/codeql_test_repo
+backend/gitleaks_test_repo
+backend/pip_audit_test_repo
+frontend/temp-vite
+
+docs
+README.md

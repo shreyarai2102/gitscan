@@ -10,18 +10,7 @@ from backend.security.scanner_config import (
     SCANNER_TIMEOUT,
     MAX_FINDINGS,
     EXCLUDED_DIRECTORIES,
-)
-
-
-GITLEAKS_EXE = (
-    Path.home()
-    / "AppData"
-    / "Local"
-    / "Microsoft"
-    / "WinGet"
-    / "Packages"
-    / "Gitleaks.Gitleaks_Microsoft.Winget.Source_8wekyb3d8bbwe"
-    / "gitleaks.exe"
+    resolve_gitleaks_executable,
 )
 
 
@@ -78,7 +67,9 @@ def run_gitleaks_scan(repo_path):
         result["message"] = "Repository directory does not exist."
         return result
 
-    if not GITLEAKS_EXE.exists():
+    gitleaks_exe = resolve_gitleaks_executable()
+
+    if gitleaks_exe is None:
         result["message"] = "Gitleaks executable was not found."
         return result
 
@@ -125,7 +116,7 @@ def run_gitleaks_scan(repo_path):
                 return result
 
             command = [
-                str(GITLEAKS_EXE),
+                str(gitleaks_exe),
                 "dir",
                 "--no-banner",
                 "--redact",

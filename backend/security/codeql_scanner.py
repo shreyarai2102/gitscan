@@ -2,29 +2,19 @@
 import json
 import subprocess
 import tempfile
-import shutil
 
 from pathlib import Path
 
 from backend.security.scanner_config import (
-    SCANNER_TIMEOUT,
+    CODEQL_ANALYZE_TIMEOUT,
+    CODEQL_CREATE_TIMEOUT,
+    CODEQL_ENABLED,
+    CODEQL_RAM_MB,
+    CODEQL_THREADS,
     MAX_FINDINGS,
-    EXCLUDED_DIRECTORIES
-)
-
-
-CODEQL_EXE = Path(
-    r"D:\tools\codeql-win64\codeql\codeql.exe"
-)
-
-PYTHON_QUERY_SUITE = (
-    CODEQL_EXE.parent
-    / "qlpacks"
-    / "codeql"
-    / "python-queries"
-    / "1.9.0"
-    / "codeql-suites"
-    / "python-security-extended.qls"
+    EXCLUDED_DIRECTORIES,
+    resolve_codeql_executable,
+    resolve_codeql_query_suite,
 )
 
 
@@ -73,15 +63,26 @@ def run_codeql_scan(repository_path: str) -> dict:
         "findings": []
     }
 
+    if not CODEQL_ENABLED:
+        result["status"] = "not_applicable"
+        result["message"] = (
+            "CodeQL is disabled. Set ENABLE_CODEQL=true to enable it."
+        )
+        return result
+
     if not repo_path.exists() or not repo_path.is_dir():
         result["message"] = "Repository directory does not exist."
         return result
 
-    if not CODEQL_EXE.exists():
+    codeql_exe = resolve_codeql_executable()
+
+    if codeql_exe is None:
         result["message"] = "CodeQL executable was not found."
         return result
 
-    if not PYTHON_QUERY_SUITE.exists():
+    query_suite = resolve_codeql_query_suite(codeql_exe)
+
+    if query_suite is None:
         result["message"] = "CodeQL Python query suite was not found."
         return result
 
@@ -115,7 +116,7 @@ def run_codeql_scan(repository_path: str) -> dict:
 
             # Create CodeQL database without executing repository code.
             create_command = [
-                str(CODEQL_EXE),
+                str(codeql_exe),
                 "database",
                 "create",
                 str(database_path),
@@ -128,7 +129,7 @@ def run_codeql_scan(repository_path: str) -> dict:
                 create_command,
                 capture_output=True,
                 text=True,
-                timeout=SCANNER_TIMEOUT,
+                timeout=CODEQL_CREATE_TIMEOUT,
                 shell=False,
                 check=False
             )
@@ -142,20 +143,22 @@ def run_codeql_scan(repository_path: str) -> dict:
 
             # Analyze the database and generate SARIF.
             analyze_command = [
-                str(CODEQL_EXE),
+                str(codeql_exe),
                 "database",
                 "analyze",
                 str(database_path),
-                str(PYTHON_QUERY_SUITE),
+                str(query_suite),
                 "--format=sarif-latest",
-                f"--output={sarif_path}"
+                f"--output={sarif_path}",
+                f"--ram={CODEQL_RAM_MB}",
+                f"--threads={CODEQL_THREADS}"
             ]
 
             analyze_result = subprocess.run(
                 analyze_command,
                 capture_output=True,
                 text=True,
-                timeout=SCANNER_TIMEOUT,
+                timeout=CODEQL_ANALYZE_TIMEOUT,
                 shell=False,
                 check=False
             )

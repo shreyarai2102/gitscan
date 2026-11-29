@@ -1,8 +1,10 @@
 import os
+from pathlib import Path
+
 import requests
 from dotenv import load_dotenv
 
-load_dotenv("backend/.env")
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 GITHUB_API_URL = "https://api.github.com"
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
