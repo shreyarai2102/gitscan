@@ -1,5 +1,6 @@
 # Local CodeQL worker for the hybrid deployment.
-# The RunPod API accepts jobs; this container claims them from Supabase.
+# The API accepts jobs; this container claims them from the database selected
+# by DATABASE_URL in the root .env (local Compose `db` service or Supabase).
 # No ports are published and no host paths are mounted.
 
 services:
@@ -8,8 +9,13 @@ services:
     container_name: gitscan-worker
     command: ["python", "-m", "backend.worker"]
     env_file:
-      - .env.worker
+      # Worker-only settings. DATABASE_URL comes from the root .env below.
+      - path: .env.worker
+        required: false
     environment:
+      # Same switch as the API. The default local URL reaches the `db` service
+      # on the shared Compose network; start the main stack first in that case.
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan}
       JOB_EXECUTION_MODE: worker
       ENABLE_CODEQL: "true"
       CODEQL_RAM_MB: "4096"

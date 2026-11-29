@@ -10,6 +10,10 @@
 # The backend entrypoint waits for the database and creates the tables, so no
 # manual schema setup is needed. See docker-compose.build.yml to build the
 # images from this checkout instead of pulling them from GHCR.
+#
+# DATABASE_URL in the root .env is the single database switch. This API and
+# docker-compose.worker.yml both read it. When it is unset, the bundled `db`
+# service below is used.
 
 services:
   db:
@@ -30,8 +34,9 @@ services:
   backend:
     image: ghcr.io/shreyarai2102/gitscan-backend:full
     environment:
-      # This stack is self-contained and does not use the hosted database.
-      DATABASE_URL: postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan
+      # Single database switch shared with the worker. Set DATABASE_URL in the
+      # root .env to use Supabase; otherwise the bundled `db` service is used.
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
       ALLOW_VERCEL_PREVIEWS: ${ALLOW_VERCEL_PREVIEWS:-false}

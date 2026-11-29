@@ -34,7 +34,9 @@ writes and reads job rows, so scans never occupy an HTTP request.
 2. Open **Connect** in the dashboard and copy the **session-mode pooler**
    string (port 5432). The direct connection is IPv6-only on the free plan.
 3. Percent-encode any reserved characters in the password.
-4. Use that URL as `DATABASE_URL` on the Render service and in `.env.worker`.
+4. Set `DATABASE_URL` to that URL in the root `.env` and on the Render service.
+   The root `.env` is the single switch read by both the API and the local
+   worker; see `.env.example` for the local-`db` alternative.
 5. Add the same URL as the repository secret `SUPABASE_DATABASE_URL` so the
    daily keep-alive workflow prevents the 7-day inactivity pause.
 
@@ -84,7 +86,7 @@ Environment variables:
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Supabase session-mode pooler URL |
+| `DATABASE_URL` | Same value as the root `.env` switch (Supabase pooler URL) |
 | `ALLOWED_ORIGINS` | `https://gitscan.vercel.app` |
 | `ALLOW_VERCEL_PREVIEWS` | `true` |
 | `JOB_EXECUTION_MODE` | `worker` |
@@ -105,14 +107,21 @@ worker claims them with an atomic update. No inbound port, tunnel, or public IP
 is needed on your machine.
 
 1. Install Docker Desktop and enable **Start Docker Desktop when you sign in**.
-2. Copy `.env.worker.example` to `.env.worker` and set `DATABASE_URL` and
-   `GITHUB_TOKEN`. The committed `.gitignore` keeps this file out of Git.
+2. Set `DATABASE_URL` in the root `.env` (copy `.env.example` if needed). This
+   is the single database switch for the API and this worker: use the Supabase
+   pooler URL for the hybrid setup, or the bundled local `db` URL to claim
+   local jobs. Optionally copy `.env.worker.example` to `.env.worker` for
+   worker-only settings such as `GITHUB_TOKEN`. `.gitignore` keeps both files
+   out of Git.
 3. Start the worker:
 
    ```bash
    docker compose -f docker-compose.worker.yml up -d
    docker compose -f docker-compose.worker.yml logs -f
    ```
+
+   When `DATABASE_URL` points at the local `db` service, start the main stack
+   (`docker compose up -d`) first so `db` exists on the shared Compose network.
 
    It uses `ghcr.io/shreyarai2102/gitscan-backend:full`, so CodeQL is already
    installed. It has no published ports and no host volumes.
@@ -165,7 +174,9 @@ banner.
 
 This stack is a fallback when Render, Vercel, or Supabase is unavailable. It
 uses its own Postgres and the published `full` image, so CodeQL runs locally
-with no separate worker.
+with no separate worker. The bundled `db` service is selected by `DATABASE_URL`
+in the root `.env`; setting that one value to the Supabase pooler URL makes the
+API and worker use Supabase instead.
 
 ```bash
 docker compose up -d
@@ -192,9 +203,9 @@ docker compose down -v            # stop and delete local data
 docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
 ```
 
-The `.env.example` file lists the optional `GITHUB_TOKEN` and
-`LOCAL_DB_PASSWORD` values. Copy it to `.env` to change them; `.env` is
-gitignored.
+The root `.env.example` documents the `DATABASE_URL` switch and the optional
+`GITHUB_TOKEN` and `LOCAL_DB_PASSWORD` values. Copy it to `.env` to change
+them; `.env` is gitignored.
 
 ## 7. Verify
 
@@ -229,6 +240,7 @@ claim and completion; in the local stack the backend runs the scan inline.
 
 | Symptom | Cause | Action |
 |---|---|---|
+| Wrong database is used | `DATABASE_URL` in the root `.env` points at the other target | Set it to the local `db` URL or the Supabase pooler URL, then recreate the containers |
 | Frontend shows “backend offline” | Render free service is asleep | Wait about a minute; the health check retries automatically |
 | `/ready` returns 503 | Supabase unreachable or paused | Resume the project in the dashboard; check the pooler URL |
 | Jobs stuck in `queued` | Local worker stopped or PC asleep | Start the worker container; it claims pending jobs on wake |

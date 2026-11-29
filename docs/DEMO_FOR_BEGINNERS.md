@@ -36,6 +36,23 @@ You need Docker Desktop installed and running.
    You should see something like `Docker version 29.9.3`. If you get an error,
    open Docker Desktop and try again.
 
+### Which database should I use?
+
+The website and the helper both read one setting called `DATABASE_URL` from the
+`.env` file in the project folder. It is the only database setting you need.
+
+- For **Way A** (the website), `DATABASE_URL` should be the Supabase pooler
+  link. Your current `.env` already has this.
+- For **Way B** (local only), `DATABASE_URL` should point at the local `db`
+  container. If you do not have a `.env` file yet, copy `.env.example` to
+  `.env` — the default already points at the local database.
+
+If you change `DATABASE_URL`, recreate the containers with:
+
+```powershell
+docker compose up -d --force-recreate
+```
+
 ---
 
 ## Way A — demo using the website (recommended)
@@ -62,6 +79,8 @@ docker logs --tail 10 gitscan-worker
 ```
 
 The last line should say `GitScan worker started`. That means it is ready.
+This helper reads the same `DATABASE_URL` from `.env` as the website, so leave
+it set to the Supabase pooler link for Way A.
 
 > Keep this container running during the whole demo. If you close Docker or
 > put your laptop to sleep, scans stop.
@@ -108,7 +127,24 @@ If that works, you are ready.
 
 Use this if the website is down or the internet is not working.
 
-### Step 1: Start the local app
+### Step 1: Point the app at the local database
+
+Open `.env` in Notepad and make sure it contains this line:
+
+```env
+DATABASE_URL=postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan
+```
+
+Use the same password as `LOCAL_DB_PASSWORD`. If you do not have a `.env` file,
+copy `.env.example` to `.env` first; its default already uses the local `db`.
+
+If you changed `DATABASE_URL`, recreate the containers:
+
+```powershell
+docker compose up -d --force-recreate
+```
+
+### Step 2: Start the local app
 
 ```powershell
 docker compose up -d
@@ -117,7 +153,7 @@ docker compose ps
 
 Wait until all three containers say **healthy**: `db`, `backend`, `frontend`.
 
-### Step 2: Open the local website
+### Step 3: Open the local website
 
 ```
 http://localhost:8080
@@ -147,6 +183,7 @@ This does not delete your data. To delete everything and start fresh, use
 | A scan takes a very long time | Use a smaller repository. Big repositories are slow. |
 | The website looks old or says "RunPod" | You opened a preview link. Use exactly `https://gitscan.vercel.app`. |
 | Nothing works at all | Switch to Way B and demo from `http://localhost:8080`. |
+| Local app opens but jobs fail or `/ready` shows 503 | `DATABASE_URL` in `.env` is not the local `db` link. Set it to `postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan` and run `docker compose up -d --force-recreate`. |
 
 ---
 
@@ -161,5 +198,15 @@ docker logs --tail 10 gitscan-worker
 
 Then open **https://gitscan.vercel.app** in your browser and run one practice
 analysis with `https://github.com/pallets/itsdangerous`.
+
+For the local backup (Way B), first set `DATABASE_URL` in `.env` to the local
+`db` link shown in Step 1 of Way B, then run:
+
+```powershell
+docker compose up -d --force-recreate
+docker compose ps
+```
+
+Open **http://localhost:8080** and run the same practice analysis.
 
 That is all. Good luck!

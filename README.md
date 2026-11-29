@@ -151,6 +151,11 @@ backend creates its own tables on first start.
 docker compose up -d
 ```
 
+The database is selected by `DATABASE_URL` in the root `.env`, which both the
+API and the local worker read. With no `.env`, the bundled `db` service is used.
+To use Supabase instead, copy `.env.example` to `.env` and set `DATABASE_URL`
+to the session-mode pooler URL.
+
 Open `http://localhost:8080` for the dashboard and `http://localhost:8000/docs`
 for the API. The backend container has the full image, so CodeQL is enabled.
 CodeQL needs roughly 8 GB of free RAM on the host; the container is capped at
@@ -177,10 +182,13 @@ Install backend dependencies:
 pip install -r backend/requirements.txt
 ```
 
-Copy `.env.example` to `backend/.env` and set at least `DATABASE_URL` (a
-PostgreSQL connection string). Useful optional values are `GITHUB_TOKEN` for a
-higher GitHub API rate limit, `ALLOWED_ORIGINS` for the browser origin, and
-`JOB_EXECUTION_MODE` (`inline` runs scans locally; `worker` only queues them).
+Copy `backend/.env.example` to `backend/.env` and set at least `DATABASE_URL`
+(a PostgreSQL connection string using `localhost` for a host database). The
+Docker path instead uses the root `.env.example`, where `DATABASE_URL` is the
+single switch shared by the API and worker containers. Useful optional values
+are `GITHUB_TOKEN` for a higher GitHub API rate limit, `ALLOWED_ORIGINS` for the
+browser origin, and `JOB_EXECUTION_MODE` (`inline` runs scans locally; `worker`
+only queues them).
 Tables are created automatically at startup.
 
 Start the backend:
@@ -267,6 +275,9 @@ claims jobs from Supabase; the hosted API only queues jobs and serves polling.
 | API | `https://gitscan-api.onrender.com` |
 | Database | Supabase Postgres (session-mode pooler) |
 | Worker | Local Docker container: `docker compose -f docker-compose.worker.yml up -d` |
+
+The API and the local worker both read `DATABASE_URL` from the root `.env`, so
+the same one-line switch selects Supabase or the local Compose `db` service.
 
 The free Render service sleeps after 15 idle minutes, so the first request can
 take about a minute. Scans only run while the local worker is up.
