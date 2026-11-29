@@ -1,9 +1,14 @@
-from backend.database.database import engine, Base
-from backend.database.models import Repository, AnalysisResult
+from backend.database.database import Base, engine
+from backend.database.models import AnalysisResult, Repository  # noqa: F401
 
 
-print("Creating database tables...")
+def create_tables() -> None:
+    """Create tables that do not exist yet."""
 
-Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
 
-print("Database tables created successfully!")
+
+if __name__ == "__main__":
+    print("Creating database tables...")
+    create_tables()
+    print("Database tables created successfully!")

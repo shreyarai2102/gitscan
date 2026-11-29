@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gitscan
+      POSTGRES_USER: gitscan
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-gitscan}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gitscan -d gitscan"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_CODEQL: ${INSTALL_CODEQL:-false}
+    environment:
+      # Local Compose always uses the bundled database, not the hosted one.
+      DATABASE_URL: postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
+      ALLOW_VERCEL_PREVIEWS: ${ALLOW_VERCEL_PREVIEWS:-false}
+      ENABLE_CODEQL: ${INSTALL_CODEQL:-false}
+      CODEQL_RAM_MB: ${CODEQL_RAM_MB:-4096}
+      CODEQL_THREADS: ${CODEQL_THREADS:-2}
+      SCANNER_TIMEOUT: ${SCANNER_TIMEOUT:-120}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
