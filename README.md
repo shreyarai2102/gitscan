@@ -33,6 +33,7 @@ It collects repository information using the GitHub REST API, analyzes different
 | ORM | SQLAlchemy |
 | Security Scanning | Bandit, pip-audit, Gitleaks, CodeQL |
 | Testing | Pytest |
+| Deployment | Vercel (static frontend), Render (API), Supabase (Postgres), Docker/GHCR images |
 
 ## Security Tools
 
@@ -69,14 +70,15 @@ The overall score represents the weighted evaluation of the repository across th
 The project follows a frontend-backend architecture.
 
 1. **Frontend:** Users enter a GitHub repository URL and view the analysis results.
-2. **Backend:** FastAPI receives requests and coordinates the analysis process.
+2. **Backend:** FastAPI accepts requests, writes a job to the database and returns a job ID. No scan runs inside the HTTP request.
 3. **GitHub API:** Repository metadata and related information are collected.
-4. **Analysis Modules:** Evaluate the seven repository quality parameters.
-5. **Security Engine:** Runs the integrated security scanners.
-6. **Scoring Engine:** Calculates the overall repository score.
-7. **Recommendation Engine:** Generates suggestions based on identified weaknesses.
-8. **Database:** PostgreSQL stores repository and analysis records.
-9. **Dashboard:** React and Recharts display the results.
+4. **Worker:** A local Docker worker claims queued jobs from the same database, runs the scanners and writes progress and results back. In the all-local Compose stack the API runs jobs inline instead.
+5. **Analysis Modules:** Evaluate the seven repository quality parameters.
+6. **Security Engine:** Runs the integrated security scanners.
+7. **Scoring Engine:** Calculates the overall repository score.
+8. **Recommendation Engine:** Generates suggestions based on identified weaknesses.
+9. **Database:** PostgreSQL stores repository and analysis records.
+10. **Dashboard:** React and Recharts display the results.
 
 ## Project Structure
 
@@ -84,19 +86,36 @@ The project follows a frontend-backend architecture.
 GitScan/
 │
 ├── backend/
+│   ├── database/
 │   ├── routes/
-│   │   └── analysis_routes.py
-│   ├── services/
 │   ├── security/
+│   ├── services/
 │   ├── tests/
 │   ├── utils/
-│   └── main.py
+│   ├── Dockerfile
+│   ├── entrypoint.sh
+│   ├── main.py
+│   └── worker.py
 │
 ├── frontend/
 │   ├── src/
-│   ├── public/
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   └── package.json
 │
+├── docs/
+│   ├── deployment.md
+│   └── DEMO_FOR_BEGINNERS.md
+│
+├── .github/workflows/
+│   ├── ci.yml
+│   ├── db-keepalive.yml
+│   └── publish-images.yml
+│
+├── docker-compose.yml            # whole local stack, one command
+├── docker-compose.worker.yml     # CodeQL worker for the deployed API
+├── docker-compose.build.yml      # build images from source
+├── .env.example
 ├── README.md
 └── .gitignore
 ```
@@ -105,7 +124,24 @@ GitScan/
 
 ## Installation and Setup
 
-### Quick start: run everything with Docker
+### Prerequisites
+
+- **Docker Desktop** (recommended) — includes Docker Compose and runs the whole
+  stack with one command.
+- **Python 3.12+** and **Node.js 22+** — only needed for a manual setup without
+  Docker. The published Docker images use Python 3.15 and Node 26.
+- **Git**.
+- **Scanner binaries** — Bandit, pip-audit, Gitleaks and CodeQL. These are already
+  bundled in the `full` Docker image; you only install them for a manual setup.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/shreyarai2102/gitscan.git
+cd gitscan
+```
+
+### 2. Quick start: run everything with Docker
 
 Docker is the simplest way to run the whole application locally. The published
 images and a private Postgres instance are pulled automatically, and the
@@ -121,26 +157,9 @@ CodeQL needs roughly 8 GB of free RAM on the host; the container is capped at
 6 GB. See [docs/deployment.md](docs/deployment.md#6-one-command-local-stack) for
 build-from-source and reset commands.
 
-### Prerequisites
+### 3. Manual setup (without Docker)
 
-Install the following before running the project:
-
-- Python 3.10 or later
-- Node.js and npm
-- Docker Desktop (recommended) or a PostgreSQL server
-- Git
-- Required security scanning tools
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/shreyarai2102/gitscan.git
-cd gitscan
-```
-
-### 2. Backend Setup
-
-Create and activate a virtual environment if one does not already exist:
+Create and activate a virtual environment:
 
 ```bash
 python -m venv backend/.venv
@@ -158,7 +177,11 @@ Install backend dependencies:
 pip install -r backend/requirements.txt
 ```
 
-Configure the required database and environment variables according to your local setup.
+Copy `.env.example` to `backend/.env` and set at least `DATABASE_URL` (a
+PostgreSQL connection string). Useful optional values are `GITHUB_TOKEN` for a
+higher GitHub API rate limit, `ALLOWED_ORIGINS` for the browser origin, and
+`JOB_EXECUTION_MODE` (`inline` runs scans locally; `worker` only queues them).
+Tables are created automatically at startup.
 
 Start the backend:
 
@@ -166,23 +189,18 @@ Start the backend:
 uvicorn backend.main:app --reload
 ```
 
-Backend URL:
+Backend URL: `http://127.0.0.1:8000`
 
-```text
-http://127.0.0.1:8000
-```
-
-### 3. Frontend Setup
-
-Open another terminal:
+In another terminal, build the frontend. Set `VITE_API_BASE_URL` to the backend
+URL (Vite bakes it into the bundle at build time):
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local frontend URL displayed in your terminal.
+Open the local frontend URL printed in the terminal.
 
 ## API Documentation
 
@@ -214,6 +232,12 @@ The response contains `status` (`queued`, `running`, `completed` or `failed`),
 `stage`, `progress`, `result` and `error`. Poll every 2–5 seconds until the
 job reaches a terminal state.
 
+In the deployed setup `JOB_EXECUTION_MODE=worker`: the API only queues jobs and
+a local Docker worker claims them from the same database. The all-local Compose
+stack uses `inline` mode instead. A `429` response means either the hourly rate
+limit was reached or the job queue is full; the response's `detail` field says
+which one.
+
 **Health and readiness**
 
 ```text
@@ -233,8 +257,24 @@ Swagger UI allows developers to explore and test the available API endpoints.
 
 ## Deployment
 
-See [docs/deployment.md](docs/deployment.md) for the Render, Vercel, Supabase,
-local Docker worker, and one-command local stack runbook.
+Production runs the frontend as a static site on Vercel, the API on Render
+(Free), and Postgres on Supabase. CodeQL runs in a local Docker worker that
+claims jobs from Supabase; the hosted API only queues jobs and serves polling.
+
+| Component | Location |
+|---|---|
+| Frontend | `https://gitscan.vercel.app` |
+| API | `https://gitscan-api.onrender.com` |
+| Database | Supabase Postgres (session-mode pooler) |
+| Worker | Local Docker container: `docker compose -f docker-compose.worker.yml up -d` |
+
+The free Render service sleeps after 15 idle minutes, so the first request can
+take about a minute. Scans only run while the local worker is up.
+
+- Full runbook: [docs/deployment.md](docs/deployment.md)
+- Step-by-step demo guide: [docs/DEMO_FOR_BEGINNERS.md](docs/DEMO_FOR_BEGINNERS.md)
+- Local fallback with no hosted services: `docker compose up -d`, then open
+  `http://localhost:8080`.
 
 ## Testing
 
@@ -246,7 +286,9 @@ Run the tests from the project root:
 pytest backend/tests/
 ```
 
-The tests cover backend functionality, repository analysis, and recommendation logic.
+The tests cover backend functionality, repository analysis, job queueing, and
+worker behavior. CI also builds the frontend, validates both Compose files,
+builds and scans both Docker images, and audits Python and npm dependencies.
 
 ## Current Limitations
 
@@ -256,6 +298,8 @@ The tests cover backend functionality, repository analysis, and recommendation l
 - Security scanner findings may require manual verification.
 - The recommendation engine currently uses predefined rules rather than AI-generated recommendations.
 - The scoring model can be further refined using larger datasets and additional evaluation criteria.
+- The free Render service sleeps after 15 minutes of inactivity; the first request after idle takes about a minute.
+- In the deployed setup, scans only run while the local Docker worker is running.
 
 ## Future Scope
 
@@ -278,7 +322,7 @@ Developed as a B.Tech Computer Science and Engineering Minor Project.
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [React Documentation](https://react.dev/)
 - [Python Documentation](https://docs.python.org/3/)
-- [MySQL Documentation](https://dev.mysql.com/doc/)
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
 - [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
 - [Bandit Documentation](https://bandit.readthedocs.io/)
 - [pip-audit Documentation](https://pypi.org/project/pip-audit/)
