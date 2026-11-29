@@ -16,7 +16,7 @@ It collects repository information using the GitHub REST API, analyzes different
 - **Security Analysis:** Scan repositories using automated security tools.
 - **Recommendation Engine:** Generate rule-based suggestions based on analysis results.
 - **Interactive Dashboard:** Display analysis results using charts and visualizations.
-- **Database Integration:** Store repository and analysis records using MySQL.
+- **Database Integration:** Store repository and analysis records using PostgreSQL.
 - **API Documentation:** Explore and test backend endpoints through Swagger UI.
 
 ## Technology Stack
@@ -29,7 +29,7 @@ It collects repository information using the GitHub REST API, analyzes different
 | Backend | Python, FastAPI |
 | API Communication | GitHub REST API |
 | Data Processing | Pandas, NumPy |
-| Database | MySQL |
+| Database | PostgreSQL (Supabase in production, local Postgres with Compose) |
 | ORM | SQLAlchemy |
 | Security Scanning | Bandit, pip-audit, Gitleaks, CodeQL |
 | Testing | Pytest |
@@ -75,7 +75,7 @@ The project follows a frontend-backend architecture.
 5. **Security Engine:** Runs the integrated security scanners.
 6. **Scoring Engine:** Calculates the overall repository score.
 7. **Recommendation Engine:** Generates suggestions based on identified weaknesses.
-8. **Database:** MySQL stores repository and analysis records.
+8. **Database:** PostgreSQL stores repository and analysis records.
 9. **Dashboard:** React and Recharts display the results.
 
 ## Project Structure
@@ -105,13 +105,29 @@ GitScan/
 
 ## Installation and Setup
 
+### Quick start: run everything with Docker
+
+Docker is the simplest way to run the whole application locally. The published
+images and a private Postgres instance are pulled automatically, and the
+backend creates its own tables on first start.
+
+```bash
+docker compose up -d
+```
+
+Open `http://localhost:8080` for the dashboard and `http://localhost:8000/docs`
+for the API. The backend container has the full image, so CodeQL is enabled.
+CodeQL needs roughly 8 GB of free RAM on the host; the container is capped at
+6 GB. See [docs/deployment.md](docs/deployment.md#6-one-command-local-stack) for
+build-from-source and reset commands.
+
 ### Prerequisites
 
 Install the following before running the project:
 
 - Python 3.10 or later
 - Node.js and npm
-- MySQL Server
+- Docker Desktop (recommended) or a PostgreSQL server
 - Git
 - Required security scanning tools
 
@@ -171,7 +187,7 @@ Open the local frontend URL displayed in your terminal.
 ## API Documentation
 
 GitScan uses FastAPI to provide REST API endpoints. Analysis runs as a
-background job so that no request exceeds the RunPod proxy timeout.
+background job so a long scan never blocks the HTTP request.
 
 **Submit an analysis**
 
@@ -217,8 +233,8 @@ Swagger UI allows developers to explore and test the available API endpoints.
 
 ## Deployment
 
-See [docs/deployment.md](docs/deployment.md) for the RunPod, Vercel and
-Supabase deployment runbook.
+See [docs/deployment.md](docs/deployment.md) for the Render, Vercel, Supabase,
+local Docker worker, and one-command local stack runbook.
 
 ## Testing
 
