@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -9,6 +10,11 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 GITHUB_API_URL = "https://api.github.com"
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+
+# GitHub occasionally drops a connection or returns a 5xx during an incident.
+# Retry those transient failures instead of failing the whole analysis.
+GITHUB_RETRY_ATTEMPTS = 3
+GITHUB_RETRY_BACKOFF_SECONDS = 1.5
 
 
 def github_get(endpoint: str):
@@ -21,32 +27,42 @@ def github_get(endpoint: str):
     if GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
-    try:
-        response = requests.get(
-            url,
-            headers=headers,
-            timeout=10
-        )
-        response.raise_for_status()
-        return response.json()
+    last_error = "Could not connect to GitHub"
 
-    except requests.exceptions.Timeout:
-        raise Exception("GitHub API request timed out")
+    for attempt in range(1, GITHUB_RETRY_ATTEMPTS + 1):
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                timeout=10
+            )
+            response.raise_for_status()
+            return response.json()
 
-    except requests.exceptions.ConnectionError:
-        raise Exception("Could not connect to GitHub")
+        except requests.exceptions.Timeout:
+            last_error = "GitHub API request timed out"
 
-    except requests.exceptions.HTTPError:
+        except requests.exceptions.ConnectionError:
+            last_error = "Could not connect to GitHub"
 
-        if response.status_code == 404:
-            raise Exception("Repository not found")
+        except requests.exceptions.HTTPError:
+            status = response.status_code
 
-        if response.status_code == 403:
-            raise Exception("GitHub API rate limit exceeded")
+            if status == 404:
+                raise Exception("Repository not found")
 
-        raise Exception(
-            f"GitHub API returned status {response.status_code}"
-        )
+            if status == 403:
+                raise Exception("GitHub API rate limit exceeded")
+
+            if status < 500:
+                raise Exception(f"GitHub API returned status {status}")
+
+            last_error = f"GitHub API returned status {status}"
+
+        if attempt < GITHUB_RETRY_ATTEMPTS:
+            time.sleep(GITHUB_RETRY_BACKOFF_SECONDS * attempt)
+
+    raise Exception(last_error)
 
 
 def get_repository(owner: str, repository: str):
