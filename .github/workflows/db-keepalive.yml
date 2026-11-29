@@ -1,0 +1,23 @@
+name: Supabase keep-alive
+
+# Supabase Free projects are paused after 7 days of low activity.
+# A daily query keeps the project active without needing the RunPod pod.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping database
+    runs-on: ubuntu-latest
+    container: postgres:16-alpine
+    steps:
+      - name: Run SELECT 1
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: psql "$DATABASE_URL" -c "SELECT 1;" > /dev/null
