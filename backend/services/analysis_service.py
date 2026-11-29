@@ -19,7 +19,8 @@ def analyze_repository_data(
     issues=None,
     pull_requests=None,
     contributors=None,
-    files=None
+    files=None,
+    on_progress=None
 ):
 
     activity_result = analyze_activity(commits or [])
@@ -40,7 +41,8 @@ def analyze_repository_data(
 
     # Run the four security scanners.
     security_result = analyze_repository_security(
-        repository_data
+        repository_data,
+        on_progress=on_progress
     )
 
     testing_result = analyze_testing(files or [])

@@ -1,5 +1,9 @@
 from backend.database.database import Base, engine
-from backend.database.models import AnalysisResult, Repository  # noqa: F401
+from backend.database.models import (  # noqa: F401
+    AnalysisJob,
+    AnalysisResult,
+    Repository,
+)
 
 
 def create_tables() -> None:
