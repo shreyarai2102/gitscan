@@ -1,0 +1,21 @@
+# Optional override: build the images from this checkout instead of pulling
+# the published GHCR images.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
+#
+# Local tags are used so a build never overwrites the cached published images.
+
+services:
+  backend:
+    image: gitscan-backend:local
+    build:
+      context: ./backend
+      args:
+        INSTALL_CODEQL: "true"
+
+  frontend:
+    image: gitscan-frontend:local
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000

@@ -1,149 +1,108 @@
 # GitScan deployment runbook
 
-This document covers the production setup: React/Vite on Vercel, FastAPI on
-RunPod, and Postgres on Supabase.
+Production uses React/Vite on Vercel, the FastAPI API on Render (Free), and
+Supabase Postgres. CodeQL runs on a local Docker worker so the free Render
+instance never has to scan anything. A separate one-command Compose stack runs
+the whole application locally, independent of Render, Vercel and Supabase.
 
 ## Architecture
 
 ```text
+Production/demo
 Browser
   └─ Vercel: static React/Vite site
-       └─ HTTPS + CORS → RunPod HTTP proxy (port 8000)
-                            └─ FastAPI pod
-                               ├─ GitHub REST API
-                               ├─ repo download + safe ZIP extraction
-                               ├─ Bandit / Gitleaks / pip-audit / CodeQL
-                               └─ Supabase Postgres (session-mode pooler)
-GitHub → GitHub Actions → GHCR images → RunPod pulls the image
-GitHub → Vercel Git integration → production and preview deployments
+       └─ HTTPS + CORS → Render free web service (slim image, worker mode)
+                            ├─ writes queued analysis jobs
+                            ├─ serves job status for polling
+                            └─ Supabase Postgres (session-mode pooler)
+Local Docker worker (full image, no inbound port)
+  └─ claims queued jobs from Supabase → Bandit / Gitleaks / pip-audit / CodeQL
+
+Local fallback — `docker compose up -d`
+Browser → http://localhost:8080 (published frontend image)
+        → http://localhost:8000 (published full backend image, inline mode)
+        → local Postgres container
 ```
 
 Analysis is asynchronous. `POST /api/analyze` returns a job ID immediately and
-the browser polls `GET /api/analyze/{job_id}`. This is required because the
-RunPod HTTP proxy times out requests after 100 seconds.
+the browser polls `GET /api/analyze/{job_id}`. In worker mode the API only
+writes and reads job rows, so scans never occupy an HTTP request.
 
 ## 1. Supabase
 
 1. Create a free project and save the database password.
 2. Open **Connect** in the dashboard and copy the **session-mode pooler**
-   string (port 5432, user `postgres.<project-ref>`). The direct connection is
-   IPv6-only on the free plan; RunPod containers are IPv4-only.
+   string (port 5432). The direct connection is IPv6-only on the free plan.
 3. Percent-encode any reserved characters in the password.
-4. Add the resulting URL as the `DATABASE_URL` variable on the RunPod pod.
+4. Use that URL as `DATABASE_URL` on the Render service and in `.env.worker`.
 5. Add the same URL as the repository secret `SUPABASE_DATABASE_URL` so the
-   daily keep-alive workflow can prevent the 7-day inactivity pause.
+   daily keep-alive workflow prevents the 7-day inactivity pause.
 
-Tables are created automatically at pod startup by `create_tables.py`.
+Tables are created automatically at startup by `create_tables.py`.
 
 ## 2. GitHub Container Registry
 
-Merging to `main` publishes three images:
+The publish workflow pushes three public images on every merge to `main`:
 
 | Image | Tag | Contents |
 |---|---|---|
 | `ghcr.io/shreyarai2102/gitscan-backend` | `slim` | Bandit, Gitleaks, pip-audit |
 | `ghcr.io/shreyarai2102/gitscan-backend` | `full` | Slim plus CodeQL |
-| `ghcr.io/shreyarai2102/gitscan-frontend` | `latest` | Static Nginx bundle |
+| `ghcr.io/shreyarai2102/gitscan-frontend` | `latest` | Static Nginx bundle, built with `VITE_API_BASE_URL=http://localhost:8000` |
 
 Each image also gets a commit-SHA tag. Public repositories can publish public
-GHCR packages; check the package visibility in the GitHub sidebar. If the
-packages are private, add a `read:packages` token to the RunPod template.
+GHCR packages; if the packages are private, add a `read:packages` token to the
+Render service and to Docker on the worker machine.
 
-The published frontend image points at `http://localhost:8000`. Vercel builds
-the frontend separately from source with its own `VITE_API_BASE_URL`.
+## 3. Render (API only)
 
-## 3. RunPod
+Render Free provides 0.1 CPU / 512 MB RAM, 750 instance-hours per month, spins
+down after 15 minutes of inactivity, and wakes in about a minute. That is
+enough for an API that only queues and polls jobs. CodeQL stays on the local
+worker, where 8 GB of RAM is available.
 
-1. Create a pod from a template with image
-   `ghcr.io/shreyarai2102/gitscan-backend:slim` (or `:full` for CodeQL).
-2. Expose HTTP port **8000**.
-3. Container disk: **20 GB**. No network volume is needed.
-4. CPU/RAM:
-   - Slim: 2 vCPU / 4 GB.
-   - Full CodeQL: 4 vCPU / 8 GB minimum, 8 vCPU / 16 GB for large repos.
-5. Set environment variables:
+Deploy the API with the Render MCP or in the dashboard:
 
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | Supabase session-mode pooler URL |
-   | `GITHUB_TOKEN` | Fine-grained token, public-repo read only |
-   | `ALLOWED_ORIGINS` | `https://<your-project>.vercel.app` |
-   | `ALLOW_VERCEL_PREVIEWS` | `true` |
-   | `ENABLE_CODEQL` | `true` only for the full image |
-   | `CODEQL_RAM_MB` | `4096` |
-   | `CODEQL_THREADS` | `2` |
-   | `JOB_QUEUE_SIZE` | `4` |
-   | `JOB_EXECUTION_MODE` | `worker` for the hybrid setup; `inline` when the pod runs scanners itself |
+| Setting | Value |
+|---|---|
+| Service type | Web service |
+| Repository | `https://github.com/shreyarai2102/gitscan`, branch `main` |
+| Runtime | Docker |
+| Docker context | `backend` |
+| Dockerfile path | `backend/Dockerfile` |
+| Plan / region | Free / Singapore (closest to the Supabase project) |
+| `PORT` | `8000` — matches the image CMD and its health check |
+| Auto-deploy | yes |
 
-6. The public URL is `https://<POD_ID>-8000.proxy.runpod.net`.
-   **Use Stop/Start, never Terminate.** Stop preserves the pod ID, the proxy
-   URL, and the cached image. Terminating changes all three and requires a
-   Vercel environment variable update.
-7. Start the pod roughly a minute before a demo. A cold start pulls the image
-   and creates tables; the first scan is ready once `/health` and `/ready`
-   both return `ok`.
-8. Stop the pod after the demo to avoid burning credits. RunPod has no
-   permanent free tier; billing is per-second against credits.
+The Render MCP tool builds from the repository Dockerfile (it cannot pull a
+prebuilt registry image), which produces the slim image because
+`INSTALL_CODEQL` defaults to false. In the dashboard you may instead choose
+**Existing Image** and use `ghcr.io/shreyarai2102/gitscan-backend:slim` plus a
+custom Docker command that binds `$PORT`.
 
-## 4. Vercel
+Environment variables:
 
-1. Import the GitHub repository with the Vercel Git integration.
-2. Set **Root Directory** to `frontend`.
-3. Framework preset: Vite. Build command: `npm run build`. Output: `dist`.
-   Node version: 22.
-4. Add the environment variable `VITE_API_BASE_URL` for Production and
-   Preview: `https://<POD_ID>-8000.proxy.runpod.net`.
-5. Deploy. Only `main` should be mapped to production; branches get preview
-   URLs. No Vercel Functions are used, so function duration limits do not
-   apply.
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Supabase session-mode pooler URL |
+| `ALLOWED_ORIGINS` | `https://gitscan.vercel.app` |
+| `ALLOW_VERCEL_PREVIEWS` | `true` |
+| `JOB_EXECUTION_MODE` | `worker` |
+| `JOB_QUEUE_SIZE` | `4` |
+| `GITHUB_TOKEN` | Fine-grained token, public-repo read only (optional) |
+| `SKIP_CREATE_TABLES` | `false` (schema is created automatically) |
 
-Hobby limits (100 GB transfer, 1M CDN requests, 100 deployments/day) are
-ample. Hobby is for personal, non-commercial use.
+Optionally set the Render health check path to `/health`. The image already
+has a Docker health check against port 8000.
 
-## 5. Verify
+The public URL is `https://gitscan-api.onrender.com` or the URL Render assigns.
+Verify with `/health` and `/ready` before pointing Vercel at it.
 
-```bash
-curl https://<POD_ID>-8000.proxy.runpod.net/health
-curl https://<POD_ID>-8000.proxy.runpod.net/ready
+## 4. Local Docker worker (hybrid)
 
-curl -X POST https://<POD_ID>-8000.proxy.runpod.net/api/analyze \
-  -H 'Content-Type: application/json' \
-  -d '{"repo_url":"https://github.com/psf/requests"}'
-
-curl https://<POD_ID>-8000.proxy.runpod.net/api/analyze/<JOB_ID>
-```
-
-The job should move from `queued` to `running` to `completed`, with `stage`
-and `progress` changing between scanners.
-
-## 6. Rollback
-
-- **Backend:** change the RunPod template image tag back to a previous
-  commit-SHA tag and restart the pod with Stop/Start.
-- **Frontend:** use Vercel's deployment list to promote a previous deployment
-  to production.
-- **Database:** schema changes are additive (`create_all`); there is no
-  destructive migration at this stage.
-
-## 7. Troubleshooting
-
-| Symptom | Cause | Action |
-|---|---|---|
-| `524` from the proxy | A request exceeded 100 seconds | Use the async job API; do not call the old synchronous flow |
-| Frontend shows "backend offline" | Pod is stopped | Start the pod; the URL stays the same |
-| `/ready` returns 503 | Supabase unreachable or paused | Resume the project in the dashboard; check the pooler URL |
-| Jobs stuck in `queued` | No worker after a restart | Restart the pod; stale jobs are marked failed at startup |
-| `429` on submit | Queue is full | Wait for the current scan to finish |
-| Jobs stay `queued` in hybrid mode | Local worker is stopped or the PC is asleep | Start the worker container; it claims pending jobs on wake |
-
-## 8. Hybrid local worker (recommended)
-
-Running CodeQL on your own machine keeps the expensive scanner off RunPod while
-the API stays public on the pod. The split is database-backed: the API writes
-queued jobs to Supabase, and the local worker claims them with an atomic update.
-No inbound port, tunnel, or public IP is needed on your machine.
-
-### Setup
+The split is database-backed: the API writes queued jobs to Supabase and the
+worker claims them with an atomic update. No inbound port, tunnel, or public IP
+is needed on your machine.
 
 1. Install Docker Desktop and enable **Start Docker Desktop when you sign in**.
 2. Copy `.env.worker.example` to `.env.worker` and set `DATABASE_URL` and
@@ -155,34 +114,125 @@ No inbound port, tunnel, or public IP is needed on your machine.
    docker compose -f docker-compose.worker.yml logs -f
    ```
 
-   The container uses `ghcr.io/shreyarai2102/gitscan-backend:full`, so CodeQL
-   is already installed. It has no published ports and no host volumes.
-4. On the RunPod pod, use the `slim` image and set `JOB_EXECUTION_MODE=worker`.
-   The pod then only accepts requests, writes jobs, and serves polling reads.
-5. Start the pod shortly before a demo. The worker container is already
-   running and picks up queued jobs immediately.
+   It uses `ghcr.io/shreyarai2102/gitscan-backend:full`, so CodeQL is already
+   installed. It has no published ports and no host volumes.
+4. Make sure the Render API has `JOB_EXECUTION_MODE=worker`. It then only
+   accepts requests, writes jobs, and serves polling reads.
+5. Keep the worker running during a demo; jobs submitted while it is down stay
+   `queued` and are claimed as soon as it returns.
 
 ### Verify the split
 
 ```bash
-curl https://<POD_ID>-8000.proxy.runpod.net/health
-curl -X POST https://<POD_ID>-8000.proxy.runpod.net/api/analyze \
+curl https://gitscan-api.onrender.com/health
+curl -X POST https://gitscan-api.onrender.com/api/analyze \
   -H 'Content-Type: application/json' \
   -d '{"repo_url":"https://github.com/psf/requests"}'
 docker compose -f docker-compose.worker.yml logs -f
 ```
 
-The logs should show `Claimed job <id>` followed by `Finished job <id>`, while
+The logs should show `Claimed job <id>` followed by `Finished job <id>` while
 the browser polls the job to `completed`.
 
 ### Operational notes
 
-- If the PC sleeps or Docker stops, jobs stay `queued` and the worker claims
-  them when it returns. The API returns `429` once the shared queue is full.
+- If the PC sleeps or Docker stops, jobs remain `queued`; the API returns `429`
+  once the shared queue is full.
 - The worker retries stale `running` jobs from a previous container start and
   marks them failed after `WORKER_STALE_MINUTES`.
 - Only public repositories are downloaded and scanned. The worker runs as the
   unprivileged `gitscan` user with dropped capabilities, a temporary filesystem
   for scan data, and no access to the Docker socket or host files.
-- To fall back to pod-only execution, change `JOB_EXECUTION_MODE` to `inline`,
-  switch the pod back to the `full` image, and stop the local container.
+
+## 5. Vercel
+
+1. Import the GitHub repository with the Vercel Git integration.
+2. Set **Root Directory** to `frontend`.
+3. Framework preset: Vite. Build command: `npm run build`. Output: `dist`.
+   Node version: 22.
+4. Set `VITE_API_BASE_URL` for Production and Preview to the Render URL,
+   for example `https://gitscan-api.onrender.com`. Trigger a fresh production
+   deployment after changing it — Vite bakes it into the bundle at build time.
+5. Only `main` is mapped to production; branches get preview URLs. No Vercel
+   Functions are used, so function duration limits do not apply.
+
+The Render free service wakes in about a minute after 15 idle minutes. The
+frontend uses a 65-second health check and retries transient poll failures, so
+a cold start is shown as a “waking up” state instead of a permanent offline
+banner.
+
+## 6. One-command local stack
+
+This stack is a fallback when Render, Vercel, or Supabase is unavailable. It
+uses its own Postgres and the published `full` image, so CodeQL runs locally
+with no separate worker.
+
+```bash
+docker compose up -d
+docker compose logs -f backend
+```
+
+- Frontend: `http://localhost:8080`
+- Backend: `http://localhost:8000` (`/docs` for Swagger UI)
+- Database: private to the Compose network, initialized on first start
+
+The backend entrypoint waits for the database and runs `create_tables.py`, so
+no manual setup is required. CodeQL needs roughly 8 GB of RAM available on the
+host; the backend container is capped at 6 GB. If Docker Desktop reports an
+unhealthy backend, check the container logs before assuming a code failure.
+
+Other commands:
+
+```bash
+docker compose ps                 # service health
+docker compose down               # stop, keep the database volume
+docker compose down -v            # stop and delete local data
+
+# Build from this checkout instead of pulling GHCR images:
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
+```
+
+The `.env.example` file lists the optional `GITHUB_TOKEN` and
+`LOCAL_DB_PASSWORD` values. Copy it to `.env` to change them; `.env` is
+gitignored.
+
+## 7. Verify
+
+Set the API URL once, then run the same flow against either environment:
+
+```bash
+export API=https://gitscan-api.onrender.com   # or http://localhost:8000
+
+curl $API/health
+curl $API/ready
+
+curl -X POST $API/api/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"repo_url":"https://github.com/psf/requests"}'
+
+curl $API/api/analyze/<JOB_ID>
+```
+
+The job moves from `queued` to `running` to `completed`, with `stage` and
+`progress` changing between scanners. In hybrid mode the worker log shows the
+claim and completion; in the local stack the backend runs the scan inline.
+
+## 8. Rollback
+
+- **Backend:** pick a previous deployment in Render and redeploy it, or point
+  the service at an earlier commit SHA. The local worker does not change.
+- **Frontend:** use Vercel's deployment list to promote a previous deployment.
+- **Database:** schema changes are additive (`create_all`); there is no
+  destructive migration at this stage.
+
+## 9. Troubleshooting
+
+| Symptom | Cause | Action |
+|---|---|---|
+| Frontend shows “backend offline” | Render free service is asleep | Wait about a minute; the health check retries automatically |
+| `/ready` returns 503 | Supabase unreachable or paused | Resume the project in the dashboard; check the pooler URL |
+| Jobs stuck in `queued` | Local worker stopped or PC asleep | Start the worker container; it claims pending jobs on wake |
+| Jobs marked `failed` after 30 min | Worker disappeared mid-scan | Expected stale recovery; resubmit |
+| `429` on submit | Queue is full | Wait for the current scan to finish |
+| Local backend unhealthy | Host lacks RAM for the 6 GB limit | Free memory or reduce `CODEQL_RAM_MB`; check `docker compose logs backend` |
+| Local ports unavailable | 8000 or 8080 already in use | Stop the conflicting service or change the host port mappings |

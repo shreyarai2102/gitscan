@@ -1,3 +1,16 @@
+# One-command local stack.
+#
+#   docker compose up -d
+#
+# Pulls the published images and starts a self-contained GitScan:
+#   frontend  http://localhost:8080  (built with VITE_API_BASE_URL=http://localhost:8000)
+#   backend   http://localhost:8000  (full image, CodeQL enabled, inline execution)
+#   database  private Postgres, created on first start
+#
+# The backend entrypoint waits for the database and creates the tables, so no
+# manual schema setup is needed. See docker-compose.build.yml to build the
+# images from this checkout instead of pulling them from GHCR.
+
 services:
   db:
     image: postgres:16-alpine
@@ -15,20 +28,19 @@ services:
     restart: unless-stopped
 
   backend:
-    build:
-      context: ./backend
-      args:
-        INSTALL_CODEQL: ${INSTALL_CODEQL:-false}
+    image: ghcr.io/shreyarai2102/gitscan-backend:full
     environment:
-      # Local Compose always uses the bundled database, not the hosted one.
+      # This stack is self-contained and does not use the hosted database.
       DATABASE_URL: postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
       ALLOW_VERCEL_PREVIEWS: ${ALLOW_VERCEL_PREVIEWS:-false}
-      ENABLE_CODEQL: ${INSTALL_CODEQL:-false}
+      ENABLE_CODEQL: "true"
       CODEQL_RAM_MB: ${CODEQL_RAM_MB:-4096}
       CODEQL_THREADS: ${CODEQL_THREADS:-2}
       SCANNER_TIMEOUT: ${SCANNER_TIMEOUT:-120}
+      JOB_EXECUTION_MODE: inline
+      JOB_QUEUE_SIZE: ${JOB_QUEUE_SIZE:-4}
     ports:
       - "8000:8000"
     depends_on:
@@ -39,7 +51,9 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 45s
+      start_period: 90s
+    tmpfs:
+      - /tmp:size=4g
     cap_drop:
       - ALL
     security_opt:
@@ -47,15 +61,16 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "4"
+          # CodeQL recommends 8 GB; 6 GB covers small repositories.
+          memory: 6G
+        reservations:
           cpus: "2"
-          memory: 4G
+          memory: 2G
     restart: unless-stopped
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    image: ghcr.io/shreyarai2102/gitscan-frontend:latest
     ports:
       - "8080:8080"
     depends_on:
