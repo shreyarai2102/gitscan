@@ -27,3 +27,5 @@ backend/pip_audit_test_repo/
 # OS
 .DS_Store
 Thumbs.db
+.vercel
+.env*

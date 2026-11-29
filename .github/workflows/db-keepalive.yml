@@ -20,4 +20,6 @@ jobs:
       - name: Run SELECT 1
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
-        run: psql "$DATABASE_URL" -c "SELECT 1;" > /dev/null
+        run: |
+          PSQL_URL=$(printf '%s' "$DATABASE_URL" | sed 's/^postgresql+psycopg:/postgresql:/')
+          psql "$PSQL_URL" -c "SELECT 1;" > /dev/null
