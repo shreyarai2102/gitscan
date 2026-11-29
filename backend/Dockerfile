@@ -96,6 +96,13 @@ RUN chmod 0755 /app/backend/entrypoint.sh
 
 USER gitscan
 
+# CodeQL CLI bundles no longer ship the standard query suites. Download the
+# Python pack into the runtime user's cache at build time so scans work
+# offline. The pack is only needed by the full image.
+RUN if [ "${INSTALL_CODEQL}" = "true" ]; then \
+      /opt/codeql/codeql/codeql pack download codeql/python-queries; \
+    fi
+
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
