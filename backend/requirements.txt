@@ -7,7 +7,7 @@ fastapi==0.141.1
 uvicorn[standard]==0.54.0
 
 SQLAlchemy==2.0.52
-PyMySQL==1.2.0
+PyMySQL==1.2.4
 psycopg[binary]==3.3.9
 
 python-dotenv==1.2.4
