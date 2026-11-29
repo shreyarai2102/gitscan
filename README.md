@@ -215,6 +215,11 @@ http://127.0.0.1:8000/docs
 
 Swagger UI allows developers to explore and test the available API endpoints.
 
+## Deployment
+
+See [docs/deployment.md](docs/deployment.md) for the RunPod, Vercel and
+Supabase deployment runbook.
+
 ## Testing
 
 GitScan uses Pytest for backend testing.
