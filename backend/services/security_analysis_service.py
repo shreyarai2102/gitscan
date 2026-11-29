@@ -2,6 +2,7 @@
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
+from urllib.parse import quote
 
 import requests
 
@@ -25,8 +26,9 @@ def download_repository(owner, repository, branch, destination):
     """Download a GitHub repository ZIP archive."""
 
     url = (
-        f"https://api.github.com/repos/"
-        f"{owner}/{repository}/zipball/{branch}"
+        "https://api.github.com/repos/"
+        f"{quote(owner, safe='')}/{quote(repository, safe='')}"
+        f"/zipball/{quote(branch, safe='')}"
     )
 
     headers = {

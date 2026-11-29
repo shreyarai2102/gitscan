@@ -1,4 +1,4 @@
-from analysis.testing import analyze_testing
+from backend.analysis.testing import analyze_testing
 
 
 def test_testing_analysis():

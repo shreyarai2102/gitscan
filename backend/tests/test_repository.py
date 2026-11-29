@@ -1,4 +1,4 @@
-from services.analysis_service import analyze_repository_data
+from backend.services.analysis_service import analyze_repository_data
 
 
 def test_repository_analysis():

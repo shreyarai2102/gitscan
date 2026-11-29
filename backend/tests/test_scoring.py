@@ -1,4 +1,4 @@
-from analysis.scoring import calculate_overall_score
+from backend.analysis.scoring import calculate_overall_score
 
 
 def test_scoring():

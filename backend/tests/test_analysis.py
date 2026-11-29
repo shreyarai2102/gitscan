@@ -1,7 +1,7 @@
-from analysis.testing import analyze_testing
-from analysis.scoring import calculate_overall_score
-from analysis.recommendations import get_all_recommendations 
-from analysis.security import analyze_security 
+from backend.analysis.testing import analyze_testing
+from backend.analysis.scoring import calculate_overall_score
+from backend.analysis.recommendations import get_all_recommendations 
+from backend.analysis.security import analyze_security 
 
 
 def test_testing_with_test_files():

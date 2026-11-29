@@ -1,4 +1,4 @@
-from analysis.activity import analyze_activity
+from backend.analysis.activity import analyze_activity
 
 
 def test_activity_analysis():

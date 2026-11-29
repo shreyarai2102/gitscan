@@ -1,4 +1,4 @@
-from analysis.recommendations import (
+from backend.analysis.recommendations import (
     identify_strengths,
     identify_weak_areas,
     generate_recommendations,
