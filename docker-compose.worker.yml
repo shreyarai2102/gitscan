@@ -18,6 +18,14 @@ services:
       WORKER_POLL_SECONDS: "2"
       WORKER_STALE_MINUTES: "30"
     restart: unless-stopped
+    # The image healthcheck probes /health on port 8000, but this container
+    # runs the worker loop and serves no HTTP. Check the process instead.
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import backend.worker' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     init: true
     stop_grace_period: 15s
     tmpfs:
