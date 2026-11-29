@@ -165,12 +165,17 @@ def safely_extract_repository(archive_path, destination):
     return destination
 
 
-def analyze_repository_security(repository_data):
+def analyze_repository_security(repository_data, on_progress=None):
     """
     Download and scan public GitHub repositories.
 
     Private repositories are not downloaded or scanned.
+    on_progress(stage, percent) is called between scanner steps.
     """
+
+    def report(stage, percent):
+        if on_progress:
+            on_progress(stage, percent)
 
     scanner_functions = [
         ("Bandit", run_bandit_scan),
@@ -204,6 +209,8 @@ def analyze_repository_security(repository_data):
             for scanner_name, _ in scanner_functions
         ]
 
+        report("complete", 100)
+
         return analyze_security_results(
             scanner_results,
             license_present=license_present
@@ -228,6 +235,7 @@ def analyze_repository_security(repository_data):
             source_path = temp_path / "source"
 
             source_path.mkdir()
+            report("downloading", 10)
 
             # Download the public repository.
             download_repository(
@@ -242,9 +250,13 @@ def analyze_repository_security(repository_data):
                 archive_path,
                 source_path
             )
+            report("extracting", 20)
 
-            # Execute all four security scanners.
-            for scanner_name, scanner_function in scanner_functions:
+            # Execute the configured security scanners.
+            for index, (scanner_name, scanner_function) in enumerate(
+                scanner_functions
+            ):
+                report(scanner_name.lower(), 30 + index * 15)
 
                 try:
                     scanner_result = scanner_function(
@@ -262,6 +274,8 @@ def analyze_repository_security(repository_data):
                     }
 
                 scanner_results.append(scanner_result)
+
+            report("scoring", 90)
 
     except Exception as error:
 

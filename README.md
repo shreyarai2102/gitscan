@@ -170,19 +170,42 @@ Open the local frontend URL displayed in your terminal.
 
 ## API Documentation
 
-GitScan uses FastAPI to provide REST API endpoints.
+GitScan uses FastAPI to provide REST API endpoints. Analysis runs as a
+background job so that no request exceeds the RunPod proxy timeout.
 
-**Main Analysis Endpoint**
+**Submit an analysis**
 
 ```http
-GET /api/analyze?repo_url=https://github.com/psf/requests
+POST /api/analyze
+Content-Type: application/json
+
+{"repo_url": "https://github.com/psf/requests"}
 ```
 
-**Example Request**
+A successful submission returns `202 Accepted` and a job ID:
+
+```json
+{"job_id": "...", "status": "queued"}
+```
+
+**Poll for the result**
+
+```http
+GET /api/analyze/{job_id}
+```
+
+The response contains `status` (`queued`, `running`, `completed` or `failed`),
+`stage`, `progress`, `result` and `error`. Poll every 2–5 seconds until the
+job reaches a terminal state.
+
+**Health and readiness**
 
 ```text
-http://127.0.0.1:8000/api/analyze?repo_url=https://github.com/psf/requests
+GET /health
+GET /ready
 ```
+
+`/health` is a liveness probe; `/ready` verifies the database connection.
 
 **Swagger Documentation**
 

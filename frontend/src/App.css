@@ -1351,3 +1351,15 @@ button {
     align-items: flex-start;
   }
 }
+
+.offline-banner {
+  margin: 16px auto;
+  padding: 12px 18px;
+  max-width: 720px;
+  text-align: center;
+  color: #fecaca;
+  background: #3b1d24;
+  border: 1px solid #7f303c;
+  border-radius: 8px;
+  font-size: 14px;
+}

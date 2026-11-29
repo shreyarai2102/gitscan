@@ -58,3 +58,20 @@ class AnalysisResult(Base):
         "Repository",
         back_populates="analysis_results"
     )
+
+
+class AnalysisJob(Base):
+    __tablename__ = "analysis_jobs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_id = Column(String(64), unique=True, index=True, nullable=False)
+    repo_url = Column(String(2048), nullable=False)
+    status = Column(String(32), nullable=False, default="queued")
+    stage = Column(String(64), nullable=True)
+    progress = Column(Integer, default=0)
+    result = Column(Text, nullable=True)
+    error = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, nullable=True)
+    started_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime, nullable=True)

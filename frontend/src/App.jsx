@@ -1,6 +1,9 @@
-
-import { useState } from "react";
-import { analyzeRepository } from "./services/api";
+import { useEffect, useRef, useState } from "react";
+import {
+  checkApiHealth,
+  getAnalysisJob,
+  submitAnalysis,
+} from "./services/api";
 
 import Score from "./components/Score";
 import RepositoryOverview from "./components/RepositoryOverview";
@@ -14,14 +17,52 @@ import Recommendations from "./components/Recommendations";
 
 import "./App.css";
 
+
+const POLL_INTERVAL_MS = 2500;
+const MAX_POLLS = 180;
+
+
+function delay(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+
 function App() {
   const [repoUrl, setRepoUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [analysisData, setAnalysisData] = useState(null);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState("");
+  const [backendOnline, setBackendOnline] = useState(null);
+
+  const activePoll = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    checkApiHealth()
+      .then(() => {
+        if (mounted) setBackendOnline(true);
+      })
+      .catch(() => {
+        if (mounted) setBackendOnline(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (activePoll.current) activePoll.current.cancelled = true;
+    };
+  }, []);
 
   const handleAnalyze = async () => {
-    if (!repoUrl.trim()) {
+    const url = repoUrl.trim();
+
+    if (!url) {
       setError("Please enter a GitHub repository URL.");
       return;
     }
@@ -29,32 +70,59 @@ function App() {
     setLoading(true);
     setError("");
     setAnalysisData(null);
+    setProgress("Submitting analysis...");
+
+    const controller = { cancelled: false };
+    activePoll.current = controller;
 
     try {
-      const data = await analyzeRepository(repoUrl.trim());
+      const submission = await submitAnalysis(url);
+      setBackendOnline(true);
 
-      console.log("Analysis Result:", data);
-      setAnalysisData(data);
+      for (let attempt = 0; attempt < MAX_POLLS; attempt++) {
+        if (controller.cancelled) return;
 
-    } catch (error) {
-      console.error("Analysis Error:", error);
+        await delay(POLL_INTERVAL_MS);
 
-      if (error.response?.status === 400) {
+        if (controller.cancelled) return;
+
+        const job = await getAnalysisJob(submission.job_id);
+
+        setProgress(
+          `${job.stage || "queued"} (${job.progress || 0}%)`
+        );
+
+        if (job.status === "completed") {
+          setAnalysisData(job.result);
+          return;
+        }
+
+        if (job.status === "failed") {
+          setError(
+            job.error || "Analysis failed. Please try again."
+          );
+          return;
+        }
+      }
+
+      setError("Analysis timed out. Please try again.");
+
+    } catch (err) {
+      if (controller.cancelled) return;
+
+      if (!err.response) {
+        setBackendOnline(false);
+        setError(
+          "Backend is not reachable. Start the RunPod pod and try again."
+        );
+      } else if (err.response.status === 400) {
         setError("Invalid GitHub repository URL.");
-      } else if (error.response?.status === 404) {
-        setError("Repository not found.");
-      } else if (error.response?.status === 429) {
+      } else if (err.response.status === 429) {
         setError(
-          "GitHub API rate limit exceeded. Please try again later."
+          "Another analysis is already running. Try again shortly."
         );
-      } else if (error.response?.status === 502) {
-        setError(
-          "GitHub or analysis service is temporarily unavailable."
-        );
-      } else if (error.response?.status === 500) {
-        setError(
-          "Database error occurred while saving analysis."
-        );
+      } else if (err.response.status === 503) {
+        setError("Database is not ready. Try again shortly.");
       } else {
         setError(
           "Something went wrong while analyzing the repository."
@@ -62,7 +130,11 @@ function App() {
       }
 
     } finally {
-      setLoading(false);
+      if (!controller.cancelled) {
+        setLoading(false);
+        setProgress("");
+        activePoll.current = null;
+      }
     }
   };
 
@@ -74,6 +146,12 @@ function App() {
         <h1>GitScan</h1>
         <p>GitHub Repository Quality & Analytics Platform</p>
       </header>
+
+      {backendOnline === false && (
+        <p className="offline-banner">
+          The analysis backend is offline. Start the RunPod pod to run a scan.
+        </p>
+      )}
 
       {/* Repository Search */}
       <section className="search-section">
@@ -102,7 +180,7 @@ function App() {
 
         {loading && (
           <p className="loading-message">
-            Analyzing repository. Please wait...
+            {progress || "Analyzing repository..."}
           </p>
         )}
 

@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +7,7 @@ from sqlalchemy import text
 
 from backend.database.database import engine
 from backend.routes.analysis_routes import router as analysis_router
+from backend.services import job_service
 
 
 DEFAULT_ALLOWED_ORIGINS = (
@@ -35,10 +37,23 @@ ALLOWED_ORIGINS = _split_origins(
 # Vercel preview deployments use generated subdomains.
 ALLOW_VERCEL_PREVIEWS = _env_flag("ALLOW_VERCEL_PREVIEWS", False)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Jobs whose worker died with the pod can never finish.
+    try:
+        job_service.recover_stale_jobs()
+    except Exception:
+        # /ready reports database state; do not block startup here.
+        print("Warning: could not recover stale analysis jobs.", flush=True)
+
+    yield
+
+
 app = FastAPI(
     title="GitScan API",
     description="GitHub Repository Analysis Platform",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 app.add_middleware(

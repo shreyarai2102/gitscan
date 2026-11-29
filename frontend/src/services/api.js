@@ -11,12 +11,23 @@ const api = axios.create({
   baseURL,
 });
 
-export const analyzeRepository = async (repoUrl) => {
-  const response = await api.get("/api/analyze", {
-    params: {
-      repo_url: repoUrl,
-    },
+export const checkApiHealth = async () => {
+  const response = await api.get("/health", { timeout: 5000 });
+  return response.data;
+};
+
+export const submitAnalysis = async (repoUrl) => {
+  const response = await api.post("/api/analyze", {
+    repo_url: repoUrl,
   });
+
+  return response.data;
+};
+
+export const getAnalysisJob = async (jobId) => {
+  const response = await api.get(
+    `/api/analyze/${encodeURIComponent(jobId)}`
+  );
 
   return response.data;
 };
