@@ -19,7 +19,10 @@ import "./App.css";
 
 
 const POLL_INTERVAL_MS = 2500;
-const MAX_POLLS = 180;
+const MAX_POLLS = 300;
+const HEALTH_CHECK_TIMEOUT_MS = 65000;
+// ~60 seconds of retries while a free Render service wakes or restarts.
+const MAX_TRANSIENT_POLL_FAILURES = 24;
 
 
 function delay(milliseconds) {
@@ -40,7 +43,7 @@ function App() {
   useEffect(() => {
     let mounted = true;
 
-    checkApiHealth()
+    checkApiHealth(HEALTH_CHECK_TIMEOUT_MS)
       .then(() => {
         if (mounted) setBackendOnline(true);
       })
@@ -75,6 +78,8 @@ function App() {
     const controller = { cancelled: false };
     activePoll.current = controller;
 
+    let transientFailures = 0;
+
     try {
       const submission = await submitAnalysis(url);
       setBackendOnline(true);
@@ -86,7 +91,25 @@ function App() {
 
         if (controller.cancelled) return;
 
-        const job = await getAnalysisJob(submission.job_id);
+        let job;
+        try {
+          job = await getAnalysisJob(submission.job_id);
+          transientFailures = 0;
+        } catch (pollError) {
+          const status = pollError.response?.status;
+          const transient =
+            !pollError.response || (status >= 500 && status < 600);
+
+          if (!transient) throw pollError;
+
+          transientFailures += 1;
+          if (transientFailures >= MAX_TRANSIENT_POLL_FAILURES) {
+            throw pollError;
+          }
+
+          setProgress("Backend is waking up...");
+          continue;
+        }
 
         setProgress(
           `${job.stage || "queued"} (${job.progress || 0}%)`
@@ -110,10 +133,10 @@ function App() {
     } catch (err) {
       if (controller.cancelled) return;
 
-      if (!err.response) {
+      if (!err.response || transientFailures >= MAX_TRANSIENT_POLL_FAILURES) {
         setBackendOnline(false);
         setError(
-          "Backend is not reachable. Start the RunPod pod and try again."
+          "Backend is not reachable. It may be waking up; try again in a moment."
         );
       } else if (err.response.status === 400) {
         setError("Invalid GitHub repository URL.");
@@ -149,7 +172,7 @@ function App() {
 
       {backendOnline === false && (
         <p className="offline-banner">
-          The analysis backend is offline. Start the RunPod pod to run a scan.
+          The analysis backend is offline or waking up. It can take about a minute after idle.
         </p>
       )}
 

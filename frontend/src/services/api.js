@@ -11,22 +11,27 @@ const api = axios.create({
   baseURL,
 });
 
-export const checkApiHealth = async () => {
-  const response = await api.get("/health", { timeout: 5000 });
+// A free Render service can take about a minute to wake after 15 idle minutes,
+// so callers may pass a longer timeout for the initial health check.
+export const checkApiHealth = async (timeout = 5000) => {
+  const response = await api.get("/health", { timeout });
   return response.data;
 };
 
 export const submitAnalysis = async (repoUrl) => {
-  const response = await api.post("/api/analyze", {
-    repo_url: repoUrl,
-  });
+  const response = await api.post(
+    "/api/analyze",
+    { repo_url: repoUrl },
+    { timeout: 90000 }
+  );
 
   return response.data;
 };
 
 export const getAnalysisJob = async (jobId) => {
   const response = await api.get(
-    `/api/analyze/${encodeURIComponent(jobId)}`
+    `/api/analyze/${encodeURIComponent(jobId)}`,
+    { timeout: 65000 }
   );
 
   return response.data;
