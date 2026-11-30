@@ -6,6 +6,8 @@ from urllib.parse import quote
 import requests
 from dotenv import load_dotenv
 
+from backend.services import offline_mode
+
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 GITHUB_API_URL = "https://api.github.com"
@@ -18,6 +20,15 @@ GITHUB_RETRY_BACKOFF_SECONDS = 1.5
 
 
 def github_get(endpoint: str):
+    # Forced offline mode must never touch the network.
+    if offline_mode.forced() or offline_mode.is_offline():
+        fixture = offline_mode.fixture_for_endpoint(endpoint)
+
+        if fixture is not None:
+            return fixture
+
+        raise Exception("No offline demo data for this repository")
+
     url = f"{GITHUB_API_URL}{endpoint}"
 
     headers = {
@@ -29,6 +40,22 @@ def github_get(endpoint: str):
 
     last_error = "Could not connect to GitHub"
 
+    def fallback_fixture():
+        # Only fall back when the whole job has been offline. This avoids
+        # mixing live metadata with fixture data after a mid-job outage.
+        if not offline_mode.can_fallback():
+            return None
+
+        if not offline_mode.has_endpoint_fixture(endpoint):
+            return None
+
+        fixture = offline_mode.fixture_for_endpoint(endpoint)
+
+        if fixture is not None:
+            offline_mode.mark_offline()
+
+        return fixture
+
     for attempt in range(1, GITHUB_RETRY_ATTEMPTS + 1):
         try:
             response = requests.get(
@@ -36,14 +63,31 @@ def github_get(endpoint: str):
                 headers=headers,
                 timeout=10
             )
+
+            # The network worked, so this job is not offline even if GitHub
+            # returns an error status.
+            offline_mode.record_live_success()
+
             response.raise_for_status()
             return response.json()
 
         except requests.exceptions.Timeout:
             last_error = "GitHub API request timed out"
 
+            if attempt == GITHUB_RETRY_ATTEMPTS:
+                fixture = fallback_fixture()
+
+                if fixture is not None:
+                    return fixture
+
         except requests.exceptions.ConnectionError:
             last_error = "Could not connect to GitHub"
+
+            if attempt == GITHUB_RETRY_ATTEMPTS:
+                fixture = fallback_fixture()
+
+                if fixture is not None:
+                    return fixture
 
         except requests.exceptions.HTTPError:
             status = response.status_code

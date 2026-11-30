@@ -162,6 +162,16 @@ http://localhost:8080
 This looks exactly like the real website. Use it the same way: paste a GitHub
 link, press **Analyze Repository**, and wait for the report.
 
+If there is no internet, use this link:
+
+```text
+https://github.com/octocat/Hello-World
+```
+
+The local stack automatically falls back to bundled sample data for that
+repository and shows an **Offline demo** banner. Other repositories still need
+internet access.
+
 To stop the local app later:
 
 ```powershell
@@ -182,6 +192,7 @@ This does not delete your data. To delete everything and start fresh, use
 | "Another analysis is already running" | Wait for the current scan to finish, then try again. |
 | A scan takes a very long time | Use a smaller repository. Big repositories are slow. |
 | The website looks old or says "RunPod" | You opened a preview link. Use exactly `https://gitscan.vercel.app`. |
+| "Offline demo data is not available for this repository" | Use `https://github.com/octocat/Hello-World`, the repository bundled with the offline demo. |
 | Nothing works at all | Switch to Way B and demo from `http://localhost:8080`. |
 | Local app opens but jobs fail or `/ready` shows 503 | `DATABASE_URL` in `.env` is not the local `db` link. Set it to `postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan` and run `docker compose up -d --force-recreate`. |
 

@@ -1,0 +1,25 @@
+{
+  "id": 1296269,
+  "name": "Hello-World",
+  "full_name": "octocat/Hello-World",
+  "owner": {
+    "login": "octocat",
+    "id": 583231,
+    "type": "User"
+  },
+  "description": "My first repository on GitHub!",
+  "private": false,
+  "stargazers_count": 2937,
+  "forks_count": 2214,
+  "open_issues_count": 3,
+  "language": "Python",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT"
+  },
+  "default_branch": "master",
+  "created_at": "2011-01-26T19:01:12Z",
+  "updated_at": "2026-11-20T08:15:00Z",
+  "pushed_at": "2026-11-18T10:42:00Z"
+}

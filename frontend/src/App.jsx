@@ -175,6 +175,12 @@ function App() {
         <p>GitHub Repository Quality & Analytics Platform</p>
       </header>
 
+      {analysisData?.offline_demo && (
+        <p className="offline-banner">
+          Offline demo: showing bundled sample data instead of live GitHub results.
+        </p>
+      )}
+
       {backendOnline === false && (
         <p className="offline-banner">
           The analysis backend is offline or waking up. It can take about a minute after idle.

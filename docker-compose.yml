@@ -38,6 +38,7 @@ services:
       # root .env to use Supabase; otherwise the bundled `db` service is used.
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_OFFLINE_MODE: ${GITHUB_OFFLINE_MODE:-auto}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
       ALLOW_VERCEL_PREVIEWS: ${ALLOW_VERCEL_PREVIEWS:-false}
       ENABLE_CODEQL: "true"

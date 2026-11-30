@@ -210,6 +210,24 @@ npm run dev
 
 Open the local frontend URL printed in the terminal.
 
+### Offline demo mode
+
+GitScan normally reads every value from the GitHub REST API. For an offline
+demo, it can fall back to the sample responses in `backend/fixtures` for the
+bundled `octocat/Hello-World` repository. The dashboard then shows a banner so
+the data is clearly marked as sample data.
+
+| `GITHUB_OFFLINE_MODE` | Behaviour |
+|---|---|
+| `auto` | Try GitHub first, then use fixtures when the connection fails. |
+| `always` | Never call GitHub; always use fixtures. |
+| `off` | Never use fixtures (network-only behaviour). |
+
+The local Docker Compose stack defaults to `auto`. For a manual backend setup,
+set the value in `backend/.env`. Only repositories with a directory under
+`backend/fixtures` are supported; see
+[backend/fixtures/README.md](backend/fixtures/README.md) to add another one.
+
 ## API Documentation
 
 GitScan uses FastAPI to provide REST API endpoints. Analysis runs as a

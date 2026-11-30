@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 import requests
 
+from backend.services import offline_mode
 from backend.services.github_service import GITHUB_TOKEN
 
 from backend.security.bandit_scanner import run_bandit_scan
@@ -222,6 +223,34 @@ def analyze_repository_security(repository_data, on_progress=None):
     owner = repository_data["owner"]
     repository = repository_data["name"]
     default_branch = repository_data["default_branch"]
+
+    # Offline demo mode uses pre-recorded scanner output instead of
+    # downloading the repository archive.
+    if offline_mode.should_use_fixtures(owner, repository):
+        scanner_results = offline_mode.load_fixture(
+            owner,
+            repository,
+            "security"
+        )
+
+        if scanner_results is None:
+            scanner_results = [
+                {
+                    "scanner": scanner_name,
+                    "status": "failed",
+                    "message": "Offline demo security fixture is missing.",
+                    "total_findings": 0,
+                    "findings": []
+                }
+                for scanner_name, _ in scanner_functions
+            ]
+
+        report("complete", 100)
+
+        return analyze_security_results(
+            scanner_results,
+            license_present=license_present
+        )
 
     scanner_results = []
 

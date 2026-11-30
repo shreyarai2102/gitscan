@@ -12,6 +12,7 @@ from datetime import datetime
 from backend.database.crud import create_analysis_result, create_repository
 from backend.database.database import SessionLocal
 from backend.database.models import AnalysisJob
+from backend.services import offline_mode
 from backend.services.analysis_service import analyze_repository_data
 from backend.services.github_service import (
     get_repository_commits,
@@ -37,6 +38,9 @@ SAFE_ERRORS = {
         "GitHub rate limit exceeded. Please try again later."
     ),
     "Could not connect to GitHub": "GitHub is temporarily unavailable.",
+    "No offline demo data": (
+        "Offline demo data is not available for this repository."
+    ),
     "GitHub API request timed out": "GitHub request timed out. Try again.",
     "download size limit": "Repository is too large to analyze.",
     "exceeds the size limit": "Repository is too large to analyze.",
@@ -134,6 +138,8 @@ def _persist_result(repository_data: dict, result: dict) -> None:
 def run_analysis_job(job_id: str, repo_url: str) -> None:
     """Run one analysis end to end and update its job row."""
 
+    offline_mode.begin_job()
+
     try:
         _update_job(
             job_id,
@@ -170,6 +176,9 @@ def run_analysis_job(job_id: str, repo_url: str) -> None:
                 job_id, stage, percent
             ),
         )
+
+        if offline_mode.is_offline():
+            result["offline_demo"] = True
 
         _persist_result(repository_data, result)
 

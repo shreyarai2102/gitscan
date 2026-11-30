@@ -1,0 +1,26 @@
+[
+  {
+    "login": "octocat",
+    "contributions": 42
+  },
+  {
+    "login": "mona-lisa",
+    "contributions": 17
+  },
+  {
+    "login": "hubot",
+    "contributions": 9
+  },
+  {
+    "login": "cameronmcefee",
+    "contributions": 5
+  },
+  {
+    "login": "jlord",
+    "contributions": 3
+  },
+  {
+    "login": "octo-labs",
+    "contributions": 1
+  }
+]

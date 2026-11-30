@@ -1,0 +1,93 @@
+{
+  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "truncated": false,
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2222222222222222222222222222222222222222"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3333333333333333333333333333333333333333",
+      "size": 512
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4444444444444444444444444444444444444444",
+      "size": 1840
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5555555555555555555555555555555555555555",
+      "size": 1071
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6666666666666666666666666666666666666666",
+      "size": 2048
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7777777777777777777777777777777777777777"
+    },
+    {
+      "path": "docs/architecture.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8888888888888888888888888888888888888888",
+      "size": 3210
+    },
+    {
+      "path": "docs/usage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9999999999999999999999999999999999999999",
+      "size": 2870
+    },
+    {
+      "path": "hello.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 420
+    },
+    {
+      "path": "requirements.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 96
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "path": "tests/test_hello.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "size": 640
+    }
+  ]
+}

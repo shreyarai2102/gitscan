@@ -16,6 +16,7 @@ services:
       # Same switch as the API. The default local URL reaches the `db` service
       # on the shared Compose network; start the main stack first in that case.
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://gitscan:${LOCAL_DB_PASSWORD:-gitscan}@db:5432/gitscan}
+      GITHUB_OFFLINE_MODE: ${GITHUB_OFFLINE_MODE:-auto}
       JOB_EXECUTION_MODE: worker
       ENABLE_CODEQL: "true"
       CODEQL_RAM_MB: "4096"

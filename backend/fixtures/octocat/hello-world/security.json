@@ -1,0 +1,39 @@
+[
+  {
+    "scanner": "Bandit",
+    "status": "completed",
+    "message": "Offline demo fixture: Bandit completed with no findings.",
+    "total_findings": 0,
+    "findings": []
+  },
+  {
+    "scanner": "Gitleaks",
+    "status": "completed",
+    "message": "Offline demo fixture: Gitleaks found one test-only placeholder.",
+    "total_findings": 1,
+    "findings": [
+      {
+        "tool": "Gitleaks",
+        "rule_id": "generic-api-key",
+        "severity": "LOW",
+        "file": "tests/test_hello.py",
+        "line": 14,
+        "message": "Example placeholder token in a test fixture (demo data)."
+      }
+    ]
+  },
+  {
+    "scanner": "pip-audit",
+    "status": "completed",
+    "message": "Offline demo fixture: pip-audit completed with no findings.",
+    "total_findings": 0,
+    "findings": []
+  },
+  {
+    "scanner": "CodeQL",
+    "status": "completed",
+    "message": "Offline demo fixture: CodeQL completed with no findings.",
+    "total_findings": 0,
+    "findings": []
+  }
+]
